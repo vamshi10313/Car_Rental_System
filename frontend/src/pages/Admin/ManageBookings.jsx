@@ -8,6 +8,7 @@ import {
   User,
   MapPin,
   Search,
+  Filter,
 } from 'lucide-react';
 
 export const ManageBookings = () => {

@@ -12,6 +12,10 @@ import {
   CheckCircle,
   XCircle,
   CheckCircle2,
+  Shield,
+  Plus,
+  MapPin,
+  ArrowRight,
 } from 'lucide-react';
 
 export const Dashboard = () => {

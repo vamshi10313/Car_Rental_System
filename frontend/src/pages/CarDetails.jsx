@@ -10,6 +10,9 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
+  ShieldCheck,
+  Calendar,
+  Sparkles,
 } from 'lucide-react';
 
 export const CarDetails = () => {

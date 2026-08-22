@@ -10,6 +10,9 @@ import {
   MapPin,
   ArrowRight,
   AlertCircle,
+  ShieldCheck,
+  Building2,
+  UserCheck,
 } from 'lucide-react';
 
 export const Register = () => {
