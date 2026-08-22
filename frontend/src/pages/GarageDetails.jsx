@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { garageApi } from '../api';
 import { CarCard } from '../components/CarCard';
 import { BookingModal } from '../components/BookingModal';
+import { useAuth } from '../context/AuthContext';
 import {
   Building2,
   MapPin,
