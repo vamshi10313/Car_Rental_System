@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Fuel, Gauge, Users, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
+import { Fuel, Gauge, Users, ArrowRight } from 'lucide-react';
 
 export const CarCard = ({ car, onQuickBook }) => {
   const isElectric = car.fuelType === 'ELECTRIC';

@@ -2,15 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { adminApi } from '../../api';
 import {
   Calendar,
-  Filter,
   CheckCircle,
   XCircle,
-  Clock,
   Car,
   User,
   MapPin,
   Search,
-  CheckCircle2,
 } from 'lucide-react';
 
 export const ManageBookings = () => {

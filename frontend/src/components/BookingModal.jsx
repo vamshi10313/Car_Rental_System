@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Calendar, MapPin, DollarSign, AlertCircle, CheckCircle2, Shield } from 'lucide-react';
+import { X, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { bookingApi } from '../api';
 import { useAuth } from '../context/AuthContext';
 

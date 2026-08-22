@@ -7,13 +7,9 @@ import {
   Fuel,
   Gauge,
   Users,
-  Calendar,
-  DollarSign,
-  ShieldCheck,
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
-  Sparkles,
 } from 'lucide-react';
 
 export const CarDetails = () => {

@@ -9,10 +9,8 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Sparkles,
   ToggleLeft,
   ToggleRight,
-  Building2,
   X,
 } from 'lucide-react';
 

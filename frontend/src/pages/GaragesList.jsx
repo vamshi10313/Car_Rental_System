@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { garageApi } from '../api';
 import { GarageCard } from '../components/GarageCard';
-import { useAuth } from '../context/AuthContext';
-import { Building2, MapPin, Search, Sparkles, Filter } from 'lucide-react';
+import { Building2, MapPin, Search } from 'lucide-react';
 
 export const GaragesList = () => {
   const { selectedCity, setSelectedCity } = useAuth();

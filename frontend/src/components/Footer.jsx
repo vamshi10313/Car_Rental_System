@@ -1,5 +1,5 @@
 import React from 'react';
-import { Car, ShieldCheck, HeartHandshake, Award, Phone, Mail, MapPin } from 'lucide-react';
+import { Car, Phone, Mail, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const Footer = () => {

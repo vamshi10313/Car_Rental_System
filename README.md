@@ -1,64 +1,81 @@
-# 🚗 DriveElite - Full-Stack Car Rental Management System
+# 🚗 DriveElite - Multi-Tenant & Multi-City Car Rental Platform
 
-A production-ready Car Rental System web application built with **Spring Boot 3 (Java 21/25)**, **Spring Security 6 (JWT Auth)**, **Spring Data JPA (MySQL/H2)**, and **React (Vite + Tailwind CSS + Lucide Icons)**.
-
----
-
-## 🌟 Key Features
-
-### 👤 Customer Features
-- **Modern Fleet Browsing**: Search and filter cars by brand, transmission (Auto/Manual), fuel type (EV/Hybrid/Petrol/Diesel), and daily rate slider.
-- **Dynamic Price Calculator**: Instant calculation of total costs based on pick-up and return dates.
-- **Direct Reservation Engine**: Book vehicles with custom pickup/drop-off locations and special notes.
-- **Reservation Tracking**: Real-time status indicators (`PENDING`, `APPROVED`, `REJECTED`, `COMPLETED`, `CANCELLED`).
-- **Simulated Payments & Receipts**: Instant payment execution and printable receipt generation.
-
-### 🛡️ Admin Management Portal
-- **Executive Dashboard**: Real-time metrics on gross revenue, fleet size, active rentals, pending approvals, and recent bookings.
-- **Fleet Management (CRUD)**: Add new vehicles with image URLs and technical specifications, modify vehicle details, toggle rental availability, or remove cars.
-- **Booking Approval Engine**: Review customer requests with 1-click **Approve**, **Reject**, or **Complete** actions.
-- **Brand & Category Management**: Manage partner automotive manufacturers and logos.
+A production-ready, full-stack Car Rental web application built with **Spring Boot 3 (Java 21)**, **Spring Security 6 (JWT Authentication)**, **Spring Data JPA (MySQL / TiDB Cloud Serverless)**, and **React 18 (Vite + Tailwind CSS + Lucide Icons)**.
 
 ---
 
-## 🔑 Default Credentials (Auto-Seeded)
+## 🌐 Live Cloud Deployment
 
-Upon first run, the database automatically populates test accounts and realistic car listings:
-
-| Role | Email | Password | Access Level |
+| Service | Platform | Live URL | Status |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@carrental.com` | `admin123` | Full Fleet, Booking & Brand Control |
-| **Customer** | `customer@carrental.com` | `customer123` | Browsing, Reserving, My Bookings |
-| **Customer (Sarah)**| `sarah@example.com` | `customer123` | Secondary customer account |
-
-*(Quick 1-Click Demo Fill buttons are also provided on the Login page for instant access)*
+| **Frontend UI** | Vercel | [https://car-rental-system-rust.vercel.app](https://car-rental-system-rust.vercel.app/) | 🟢 **Online** |
+| **Backend REST API** | Render | [https://car-rental-api-21gi.onrender.com](https://car-rental-api-21gi.onrender.com) | 🟢 **Online** |
+| **Cloud Database** | TiDB Cloud | MySQL Serverless Gateway | 🟢 **Active & Seeded** |
 
 ---
 
-## 🏗️ Project Architecture
+## 🌟 Key Platform Features
+
+### 👤 Customer Portal
+- **Location-Based Search & Discovery**: Filter cars and rental shops by city (e.g., Hyderabad, Bengaluru, Mumbai, Chennai, Delhi NCR).
+- **Conflict-Free Date Availability Engine**: Select pick-up and return dates to filter out currently booked vehicles and check real-time availability.
+- **Dynamic Price Estimation**: Automatic multi-day rate calculations with transparent daily pricing.
+- **Instant Reservations**: Book vehicles with custom pickup/drop-off locations and special notes.
+- **Self-Service Booking Management**: View all reservations, check status (`PENDING`, `APPROVED`, `REJECTED`, `COMPLETED`, `CANCELLED`), process payments, and print invoices.
+
+### 🏢 Garage Owner Portal
+- **Shop & Garage Profile**: Manage garage name, address, contact phone/email, and operating city.
+- **Fleet Management (CRUD)**: List, add, update, and manage vehicle specs, photos, fuel types, transmission, and rates.
+- **Owner Dashboard & Approvals**: View incoming booking requests, approve or reject reservations, and track garage revenue.
+
+### 🛡️ Platform Administrator Portal
+- **Global Overview**: Real-time metrics on gross revenue, total fleet, active reservations, and pending garage verifications.
+- **Garage Verification**: Approve or suspend rental shops across all cities.
+- **Fleet & Brand Oversight**: Global management of all vehicles, manufacturers, and user accounts.
+
+---
+
+## 🔑 Demo Accounts (Pre-Seeded)
+
+| Role | Email | Password | Access & Features |
+| :--- | :--- | :--- | :--- |
+| **Administrator** | `admin@carrental.com` | `admin123` | Full dashboard, garage approvals, system-wide analytics |
+| **Garage Owner** | `owner@apexrentals.com` | `owner123` | Manage own fleet, approve reservations, track earnings |
+| **Customer** | `customer@carrental.com` | `customer123` | Search, filter, reserve cars, manage my bookings |
+| **Customer 2** | `sarah@example.com` | `customer123` | Secondary test customer account |
+
+*(Quick 1-Click Demo Fill buttons are available on the Login page for immediate testing)*
+
+---
+
+## 🏗️ Project Structure
 
 ```
 Car_Rental_System/
 ├── backend/
 │   ├── src/main/java/com/carrental/
 │   │   ├── CarRentalApplication.java
-│   │   ├── config/ (Security, JWT, OpenAPI, Data Seeder)
-│   │   ├── controller/ (Auth, Car, Brand, Booking, Admin, User)
-│   │   ├── dto/ (Requests, Responses, Stats)
-│   │   ├── entity/ (User, Brand, Car, Booking, Payment)
-│   │   ├── repository/ (Spring Data JPA)
+│   │   ├── config/ (Security, JWT, OpenAPI, Database Seeder)
+│   │   ├── controller/ (Auth, Car, Brand, Garage, Owner, Booking, Admin, User)
+│   │   ├── dto/ (Request & Response DTOs, Dashboard Stats)
+│   │   ├── entity/ (User, Garage, Brand, Car, Booking, Payment)
+│   │   ├── repository/ (Spring Data JPA Repositories)
 │   │   └── service/ (Business Logic & Transactions)
 │   ├── src/main/resources/
-│   │   ├── application.properties (MySQL Configuration)
-│   │   └── application-h2.properties (In-memory fallback)
+│   │   ├── application.properties (TiDB Cloud MySQL & Production settings)
+│   │   └── application-h2.properties (In-memory fallback profile)
+│   ├── Dockerfile
 │   └── pom.xml
 ├── frontend/
 │   ├── src/
-│   │   ├── api/ (Axios Client & Endpoints)
-│   │   ├── context/ (AuthContext & Session)
-│   │   ├── components/ (Navbar, Footer, CarCard, BookingModal, ProtectedRoute)
-│   │   └── pages/ (Home, Catalog, Details, Login, Register, MyBookings, Admin Pages)
+│   │   ├── api/ (Axios Client & Centralized API Endpoints)
+│   │   ├── context/ (AuthContext & Multi-City Session)
+│   │   ├── components/ (Navbar, Footer, CarCard, GarageCard, BookingModal, ProtectedRoute)
+│   │   └── pages/ (Home, CarCatalog, CarDetails, GaragesList, GarageDetails, MyBookings, OwnerDashboard, Admin Pages)
+│   ├── .env.example
+│   ├── .env.production
 │   ├── package.json
+│   ├── vercel.json
 │   └── vite.config.js
 ├── start-backend.bat
 ├── start-frontend.bat
@@ -67,22 +84,22 @@ Car_Rental_System/
 
 ---
 
-## 🚀 Quick Start Guide
+## 🚀 Local Development Setup
 
 ### Prerequisites
 - **Java**: JDK 17, 21, or 25
 - **Node.js**: Node 18+ and npm
-- **Database**: MySQL Server (or run with default H2 fallback profile)
+- **Maven**: Maven 3.8+ (optional, fallback supported in scripts)
 
 ### Option 1: 1-Click Launch (Windows)
-Double-click `start-all.bat` or run:
+Double-click `start-all.bat` or execute in terminal:
 ```powershell
 .\start-all.bat
 ```
 
-### Option 2: Run Backend & Frontend Separately
+### Option 2: Run Services Individually
 
-#### 1. Start Backend:
+#### 1. Backend (Spring Boot 3)
 ```powershell
 cd backend
 mvn spring-boot:run
@@ -90,7 +107,7 @@ mvn spring-boot:run
 - **Backend API**: `http://localhost:8080`
 - **Swagger / OpenAPI Documentation**: `http://localhost:8080/swagger-ui.html`
 
-#### 2. Start Frontend:
+#### 2. Frontend (Vite + React)
 ```powershell
 cd frontend
 npm install
@@ -100,21 +117,23 @@ npm run dev
 
 ---
 
-## 📡 REST API Summary
+## 📡 REST API Overview
 
-| Method | Endpoint | Description | Auth Required |
+| Method | Endpoint | Description | Access |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Register customer | Public |
-| `POST` | `/api/auth/login` | Authenticate & get JWT token | Public |
-| `GET` | `/api/cars` | Filter & search fleet | Public |
-| `GET` | `/api/cars/{id}` | Car details | Public |
-| `GET` | `/api/brands` | List brands | Public |
-| `POST` | `/api/bookings` | Submit car reservation | Customer / User |
-| `GET` | `/api/bookings/my` | Current user bookings | Customer / User |
-| `PUT` | `/api/bookings/{id}/cancel` | Cancel reservation | Customer / User |
-| `GET` | `/api/admin/dashboard` | Admin KPIs & recent bookings | Admin Only |
-| `GET` | `/api/admin/bookings` | Manage all bookings | Admin Only |
-| `PUT` | `/api/admin/bookings/{id}/status` | Approve / Reject / Complete booking | Admin Only |
-| `POST` | `/api/admin/cars` | Add new vehicle | Admin Only |
-| `PUT` | `/api/admin/cars/{id}` | Update vehicle | Admin Only |
-| `DELETE` | `/api/admin/cars/{id}` | Delete vehicle | Admin Only |
+| `POST` | `/api/auth/register` | Register new customer or garage owner | Public |
+| `POST` | `/api/auth/login` | Authenticate and obtain JWT token | Public |
+| `GET` | `/api/auth/me` | Fetch authenticated user profile | Authenticated |
+| `GET` | `/api/garages` | List verified rental shops (filter by city) | Public |
+| `GET` | `/api/garages/{id}` | Get garage details and available fleet | Public |
+| `GET` | `/api/cars` | Search & filter cars by city, brand, dates, rate | Public |
+| `GET` | `/api/cars/{id}` | Get vehicle details and booked date ranges | Public |
+| `POST` | `/api/bookings` | Submit new car reservation | Customer |
+| `GET` | `/api/bookings/my` | View current user's reservations | Customer |
+| `PUT` | `/api/bookings/{id}/pay` | Execute simulated payment | Customer |
+| `PUT` | `/api/bookings/{id}/cancel` | Cancel reservation | Customer |
+| `GET` | `/api/owner/dashboard` | Garage owner metrics & earnings | Garage Owner |
+| `POST` | `/api/owner/cars` | Add car to garage fleet | Garage Owner |
+| `PUT` | `/api/owner/bookings/{id}/status` | Approve / Reject booking | Garage Owner |
+| `GET` | `/api/admin/dashboard` | System-wide statistics & approvals | Admin |
+| `PUT` | `/api/admin/garages/{id}/status` | Verify / Suspend rental garage | Admin |

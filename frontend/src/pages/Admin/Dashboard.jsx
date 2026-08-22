@@ -11,12 +11,6 @@ import {
   Clock,
   CheckCircle,
   XCircle,
-  Plus,
-  ArrowRight,
-  TrendingUp,
-  Shield,
-  MapPin,
-  Phone,
   CheckCircle2,
 } from 'lucide-react';
 

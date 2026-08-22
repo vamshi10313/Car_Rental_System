@@ -6,13 +6,9 @@ import { BookingModal } from '../components/BookingModal';
 import { useAuth } from '../context/AuthContext';
 import {
   Search,
-  Filter,
   MapPin,
   Calendar,
-  Building2,
-  SlidersHorizontal,
   RotateCcw,
-  Sparkles,
   CheckCircle,
   AlertCircle,
   Car as CarIcon,
