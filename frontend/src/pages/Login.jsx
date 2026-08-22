@@ -7,6 +7,9 @@ import {
   Mail,
   ArrowRight,
   AlertCircle,
+  ShieldCheck,
+  Building2,
+  UserCheck,
 } from 'lucide-react';
 
 export const Login = () => {
@@ -55,15 +58,15 @@ export const Login = () => {
         <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-48 bg-sky-500/10 blur-[60px] rounded-full pointer-events-none" />
 
         <div className="text-center space-y-2">
-          <div className="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-600 to-cyan-400 items-center justify-center shadow-lg shadow-sky-500/20 text-white mb-2">
-            <Car className="w-7 h-7" />
+          <div className="inline-flex p-3 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-400 mb-2">
+            <Car className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-extrabold text-white">Welcome Back</h2>
-          <p className="text-xs text-slate-400">Sign in to manage your garage, bookings, or rentals</p>
+          <h2 className="text-3xl font-extrabold text-white tracking-tight">Welcome Back</h2>
+          <p className="text-xs text-slate-400">Sign in to manage bookings, fleet, or browse luxury rentals</p>
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center gap-2 text-rose-300 text-xs">
+          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center gap-2.5 text-rose-300 text-xs">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
@@ -86,9 +89,7 @@ export const Login = () => {
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-semibold text-slate-300">Password</label>
-            </div>
+            <label className="block text-xs font-semibold text-slate-300 mb-1">Password</label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
@@ -108,7 +109,10 @@ export const Login = () => {
             className="w-full py-3 bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-lg shadow-sky-500/25 transition-all flex items-center justify-center gap-2"
           >
             {loading ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span>Connecting & Signing In...</span>
+              </span>
             ) : (
               <>
                 Sign In <ArrowRight className="w-4 h-4" />

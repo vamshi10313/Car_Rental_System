@@ -6,31 +6,73 @@ const API_BASE_URL = import.meta.env.VITE_API_URL
 
 const axiosClient = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 90000, // 90s to accommodate cloud cold starts
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Request interceptor to attach JWT token
+let inFlightRequests = 0;
+let coldStartTimer = null;
+
+const notifyColdStart = (active) => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('server-cold-start', { detail: { active } }));
+  }
+};
+
+// Request interceptor to attach JWT token & track active calls
 axiosClient.interceptors.request.use(
   (config) => {
+    inFlightRequests++;
+    if (!coldStartTimer) {
+      coldStartTimer = setTimeout(() => {
+        if (inFlightRequests > 0) {
+          notifyColdStart(true);
+        }
+      }, 2500); // Trigger notification if request takes > 2.5 seconds
+    }
+
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    inFlightRequests = Math.max(0, inFlightRequests - 1);
+    if (inFlightRequests === 0) {
+      clearTimeout(coldStartTimer);
+      coldStartTimer = null;
+      notifyColdStart(false);
+    }
+    return Promise.reject(error);
+  }
 );
 
 // Response interceptor for unified response/error handling
 axiosClient.interceptors.response.use(
-  (response) => response.data,
+  (response) => {
+    inFlightRequests = Math.max(0, inFlightRequests - 1);
+    if (inFlightRequests === 0) {
+      clearTimeout(coldStartTimer);
+      coldStartTimer = null;
+      notifyColdStart(false);
+    }
+    return response.data;
+  },
   (error) => {
+    inFlightRequests = Math.max(0, inFlightRequests - 1);
+    if (inFlightRequests === 0) {
+      clearTimeout(coldStartTimer);
+      coldStartTimer = null;
+      notifyColdStart(false);
+    }
+
     const message =
       error.response?.data?.message ||
       error.response?.data?.error ||
-      error.message ||
+      (error.code === 'ECONNABORTED' ? 'Cloud server took too long to wake up. Please try again.' : error.message) ||
       'Something went wrong. Please try again.';
 
     if (error.response?.status === 401 && !window.location.pathname.includes('/login')) {

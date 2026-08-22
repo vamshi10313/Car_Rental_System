@@ -49,4 +49,10 @@ public class AuthController {
         UserDto user = authService.getCurrentUser(userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.success("User retrieved", user));
     }
+
+    @GetMapping("/ping")
+    @Operation(summary = "Health check and keep-alive ping")
+    public ResponseEntity<ApiResponse<String>> ping() {
+        return ResponseEntity.ok(ApiResponse.success("Server is active", "PONG"));
+    }
 }

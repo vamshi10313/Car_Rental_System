@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { ServerStatusBanner } from './components/ServerStatusBanner';
+import { authApi } from './api';
 
 // Public & Customer Pages
 import { Home } from './pages/Home';
@@ -25,10 +27,23 @@ import { ManageBookings } from './pages/Admin/ManageBookings';
 import { ManageBrands } from './pages/Admin/ManageBrands';
 
 export default function App() {
+  useEffect(() => {
+    // Initial pre-warm ping to wake up cloud backend immediately on site load
+    authApi.ping().catch(() => {});
+
+    // Periodic keep-alive ping every 7 minutes while user is on site
+    const interval = setInterval(() => {
+      authApi.ping().catch(() => {});
+    }, 7 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <AuthProvider>
       <Router>
         <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 selection:bg-sky-500 selection:text-white">
+          <ServerStatusBanner />
           <Navbar />
           <main className="flex-1">
             <Routes>
