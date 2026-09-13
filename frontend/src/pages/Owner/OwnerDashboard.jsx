@@ -274,7 +274,7 @@ export const OwnerDashboard = () => {
                 >
                   <div className="flex items-center gap-3.5">
                     <img
-                      src={b.carImageUrl || 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80'}
+                      src={b.carImageUrl || b.imageUrl || 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80'}
                       alt={b.carName}
                       className="w-14 h-11 rounded-xl object-cover border border-slate-700/80 bg-slate-950 flex-shrink-0"
                     />
@@ -285,9 +285,9 @@ export const OwnerDashboard = () => {
                       </div>
                       <p className="text-xs text-slate-300 flex items-center gap-1 mt-0.5">
                         <Users className="w-3 h-3 text-purple-400" />
-                        <span>{b.userName}</span>
+                        <span>{b.userName || b.customerName || 'Customer'}</span>
                         <span className="text-slate-500">•</span>
-                        <span className="text-slate-400 font-mono">{b.fromDate} → {b.toDate} ({b.days}d)</span>
+                        <span className="text-slate-400 font-mono">{b.fromDate || b.startDate} → {b.toDate || b.endDate} ({b.days || b.totalDays || 1}d)</span>
                       </p>
                     </div>
                   </div>

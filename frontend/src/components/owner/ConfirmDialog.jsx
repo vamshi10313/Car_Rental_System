@@ -11,7 +11,9 @@ export const ConfirmDialog = ({
   onConfirm,
   onCancel,
   loading = false,
+  isLoading = false,
 }) => {
+  const isBusy = loading || isLoading;
   if (!isOpen) return null;
 
   const getConfirmButtonClasses = () => {
@@ -52,7 +54,7 @@ export const ConfirmDialog = ({
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
           <button
             type="button"
-            disabled={loading}
+            disabled={isBusy}
             onClick={onCancel}
             className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
           >
@@ -60,11 +62,11 @@ export const ConfirmDialog = ({
           </button>
           <button
             type="button"
-            disabled={loading}
+            disabled={isBusy}
             onClick={onConfirm}
             className={`px-5 py-2 rounded-xl text-xs font-bold shadow-lg transition-all flex items-center gap-1.5 ${getConfirmButtonClasses()}`}
           >
-            {loading && <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+            {isBusy && <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
             <span>{confirmText}</span>
           </button>
         </div>

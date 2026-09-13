@@ -20,7 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/customer")
-@PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_ADMIN')")
+@PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
 @Tag(name = "Customer Portal", description = "Endpoints for car rental customers to browse fleet, create bookings, view history, and manage profile")
 public class CustomerController {
 

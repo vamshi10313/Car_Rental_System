@@ -170,7 +170,7 @@ export function OwnerCalendar() {
             <option value="ALL">All Vehicles ({cars.length})</option>
             {cars.map(c => (
               <option key={c.id} value={c.id}>
-                {c.brand} {c.model} ({c.licensePlate || 'No plate'})
+                {c.brand || c.brandName || ''} {c.model || c.name || ''} ({c.licensePlate || c.registrationNumber || 'No plate'})
               </option>
             ))}
           </select>
@@ -273,10 +273,10 @@ export function OwnerCalendar() {
                       key={`${evt.bookingId}-${eIdx}`}
                       onClick={() => setSelectedEvent(evt)}
                       className={`w-full text-left px-2 py-1 rounded-md text-[10px] font-medium border truncate transition flex items-center gap-1 shadow-sm ${getEventBadgeStyle(evt.status)}`}
-                      title={`${evt.carTitle} - ${evt.customerName} (${evt.status})`}
+                      title={`${evt.carTitle || evt.carName} - ${evt.customerName || evt.userName} (${evt.status})`}
                     >
-                      <span className="font-bold truncate">{evt.carTitle}</span>
-                      <span className="text-[9px] opacity-75 truncate">({evt.customerName})</span>
+                      <span className="font-bold truncate">{evt.carTitle || evt.carName}</span>
+                      <span className="text-[9px] opacity-75 truncate">({evt.customerName || evt.userName})</span>
                     </button>
                   ))}
                 </div>

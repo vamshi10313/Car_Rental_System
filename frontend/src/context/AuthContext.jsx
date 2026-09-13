@@ -40,7 +40,9 @@ export const AuthProvider = ({ children }) => {
           }
         } catch (err) {
           console.error('Session check failed:', err);
-          logout();
+          if (err?.status === 401 || err?.response?.status === 401 || err?.status === 403 || err?.response?.status === 403) {
+            logout();
+          }
         }
       }
       setLoading(false);

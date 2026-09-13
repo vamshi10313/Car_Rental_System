@@ -91,7 +91,11 @@ axiosClient.interceptors.response.use(
       window.location.href = '/login';
     }
 
-    return Promise.reject(new Error(message));
+    const err = new Error(message);
+    err.response = error.response;
+    err.status = error.response?.status;
+    err.originalError = error;
+    return Promise.reject(err);
 
   }
 );

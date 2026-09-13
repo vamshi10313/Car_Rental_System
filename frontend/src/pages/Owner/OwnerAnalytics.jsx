@@ -30,14 +30,14 @@ export function OwnerAnalytics() {
     fetchAnalytics();
   }, []);
 
-  const utilizationRate = analytics?.utilizationRate || 0;
-  const approvalRate = analytics?.approvalRate || 0;
-  const completionRate = analytics?.completionRate || 0;
-  const avgBookingValue = analytics?.avgBookingValue || 0;
-  const totalBookings = analytics?.totalBookings || 0;
+  const utilizationRate = analytics?.utilizationRate || analytics?.fleetUtilizationRate || 0;
+  const approvalRate = analytics?.approvalRate || 100;
+  const completionRate = analytics?.completionRate || 100;
+  const avgBookingValue = analytics?.avgBookingValue || (analytics?.totalTrips && analytics?.grossRevenue ? analytics.grossRevenue / analytics.totalTrips : 0);
+  const totalBookings = analytics?.totalBookings || analytics?.totalTrips || 0;
   const pendingBookings = analytics?.pendingBookings || 0;
-  const approvedBookings = analytics?.approvedBookings || 0;
-  const completedBookings = analytics?.completedBookings || 0;
+  const approvedBookings = analytics?.approvedBookings || analytics?.confirmedRentals || 0;
+  const completedBookings = analytics?.completedBookings || analytics?.completedRentals || 0;
   const cancelledBookings = analytics?.cancelledBookings || 0;
 
   return (

@@ -25,20 +25,12 @@ export const ProtectedRoute = ({ children, requireAdmin = false, requireOwner = 
     return <Navigate to="/customer/home" replace />;
   }
 
-  if (requireOwner && user?.role !== 'ROLE_GARAGE_OWNER') {
-    if (user?.role === 'ROLE_ADMIN') {
-      return <Navigate to="/admin/dashboard" replace />;
-    }
+  if (requireOwner && user?.role !== 'ROLE_GARAGE_OWNER' && user?.role !== 'ROLE_ADMIN') {
     return <Navigate to="/customer/home" replace />;
   }
 
-  if (requireCustomer && user?.role !== 'ROLE_CUSTOMER') {
-    if (user?.role === 'ROLE_ADMIN') {
-      return <Navigate to="/admin/dashboard" replace />;
-    }
-    if (user?.role === 'ROLE_GARAGE_OWNER') {
-      return <Navigate to="/owner/dashboard" replace />;
-    }
+  if (requireCustomer && !user) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   return children;

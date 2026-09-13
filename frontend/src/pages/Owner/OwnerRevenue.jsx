@@ -34,12 +34,12 @@ export function OwnerRevenue() {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0);
   };
 
-  const grossRevenue = revenueData?.grossRevenue || 0;
+  const grossRevenue = revenueData?.grossRevenue || revenueData?.totalRevenue || 0;
   const platformFee = revenueData?.platformFee || grossRevenue * 0.15;
   const netEarnings = revenueData?.netEarnings || grossRevenue * 0.85;
   const monthlyRevenue = revenueData?.monthlyRevenue || 0;
   const weeklyRevenue = revenueData?.weeklyRevenue || 0;
-  const carRevenues = revenueData?.carRevenues || [];
+  const carRevenues = revenueData?.carRevenues || revenueData?.perCarLedger || [];
 
   return (
     <div className="space-y-6">
@@ -179,9 +179,9 @@ export function OwnerRevenue() {
               </thead>
               <tbody className="divide-y divide-slate-800/60">
                 {carRevenues.map((item, idx) => {
-                  const gross = item.grossRevenue || 0;
+                  const gross = item.grossRevenue || item.totalEarnings || 0;
                   const fee = gross * 0.15;
-                  const net = gross * 0.85;
+                  const net = item.netEarnings || (gross * 0.85);
 
                   return (
                     <tr key={idx} className="hover:bg-slate-800/30 transition-colors">
@@ -192,16 +192,16 @@ export function OwnerRevenue() {
                           </div>
                           <div>
                             <span className="font-bold text-white text-sm block">
-                              {item.carBrand} {item.carModel}
+                              {item.carBrand || item.brandName || ''} {item.carModel || item.carName || ''}
                             </span>
                             <span className="text-[11px] font-mono text-slate-400">
-                              {item.licensePlate || 'ID: ' + item.carId}
+                              {item.licensePlate || item.plateNumber || 'ID: ' + (item.carId || item.id || idx + 1)}
                             </span>
                           </div>
                         </div>
                       </td>
                       <td className="py-4 px-6 text-slate-300 font-medium">
-                        {item.bookingCount || 0} trips
+                        {item.bookingCount || item.totalTrips || 0} trips
                       </td>
                       <td className="py-4 px-6 text-slate-300">
                         {formatCurrency(gross)}
