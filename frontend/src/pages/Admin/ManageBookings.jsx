@@ -64,11 +64,11 @@ export const ManageBookings = () => {
       <div>
         <div className="inline-flex items-center gap-1.5 text-sky-400 text-xs font-semibold tracking-wider uppercase mb-1">
           <Calendar className="w-4 h-4" />
-          Booking Engine
+          Platform Governance & Monitoring
         </div>
-        <h1 className="text-3xl font-extrabold text-white">Rental Reservations</h1>
+        <h1 className="text-3xl font-extrabold text-white">Global Rental Reservations</h1>
         <p className="text-sm text-slate-400 mt-1">
-          Review, approve, and manage customer vehicle reservations and dispatch status.
+          Monitor reservations across all verified partner garages. Routine booking approvals are handled directly by the respective Garage Owners.
         </p>
       </div>
 
@@ -150,7 +150,14 @@ export const ManageBookings = () => {
                     </td>
                     <td className="py-3.5 px-4">
                       <p className="font-mono font-extrabold text-white text-sm">${b.totalPrice}</p>
-                      <p className="text-[10px] text-slate-400">Pay: <strong className={b.paymentStatus === 'PAID' ? 'text-emerald-400' : 'text-amber-400'}>{b.paymentStatus}</strong></p>
+                      <div className="text-[10px] text-slate-400 space-y-0.5">
+                        <p>
+                          Fee (15%): <span className="text-emerald-400 font-mono font-semibold">${(Number(b.totalPrice || 0) * 0.15).toFixed(2)}</span>
+                        </p>
+                        <p>
+                          Payout (85%): <span className="text-indigo-300 font-mono font-semibold">${(Number(b.totalPrice || 0) * 0.85).toFixed(2)}</span>
+                        </p>
+                      </div>
                     </td>
                     <td className="py-3.5 px-4">
                       <span
@@ -171,39 +178,27 @@ export const ManageBookings = () => {
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       {b.status === 'PENDING' ? (
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            onClick={() => handleUpdateStatus(b.id, 'APPROVED')}
-                            disabled={actionLoading === b.id}
-                            className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg text-[11px] transition-colors"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            onClick={() => handleUpdateStatus(b.id, 'REJECTED')}
-                            disabled={actionLoading === b.id}
-                            className="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-lg text-[11px] transition-colors"
-                          >
-                            Reject
-                          </button>
-                        </div>
+                        <span className="text-[11px] text-amber-400 font-medium italic">
+                          Awaiting Owner Review
+                        </span>
                       ) : b.status === 'APPROVED' ? (
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            onClick={() => handleUpdateStatus(b.id, 'COMPLETED')}
-                            disabled={actionLoading === b.id}
-                            className="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-lg text-[11px] transition-colors"
-                          >
-                            Complete
-                          </button>
+                        <div className="inline-flex items-center gap-2">
+                          <span className="text-[11px] text-emerald-400 font-medium">
+                            Active Rental
+                          </span>
                           <button
                             onClick={() => handleUpdateStatus(b.id, 'CANCELLED')}
                             disabled={actionLoading === b.id}
-                            className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg text-[11px] transition-colors"
+                            className="px-2 py-0.5 bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 font-semibold rounded-lg text-[10px] transition-colors"
+                            title="Admin Cancellation / Dispute Override"
                           >
-                            Cancel
+                            Dispute Cancel
                           </button>
                         </div>
+                      ) : b.status === 'COMPLETED' ? (
+                        <span className="text-[11px] text-sky-400 font-semibold">
+                          Returned & Closed
+                        </span>
                       ) : (
                         <span className="text-[11px] text-slate-500">—</span>
                       )}

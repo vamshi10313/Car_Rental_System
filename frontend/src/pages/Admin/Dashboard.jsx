@@ -97,18 +97,18 @@ export const Dashboard = () => {
 
         <div className="flex items-center gap-3">
           <Link
-            to="/admin/cars"
-            className="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-semibold text-xs flex items-center gap-2 shadow-md shadow-sky-500/20 transition-all"
+            to="/admin/garages"
+            className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-md shadow-amber-500/20 transition-all"
           >
-            <Plus className="w-4 h-4" />
-            Add Fleet Vehicle
+            <Building2 className="w-4 h-4" />
+            Review Garages
           </Link>
           <Link
-            to="/admin/bookings"
+            to="/admin/cars"
             className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-2 transition-colors"
           >
-            <Calendar className="w-4 h-4 text-sky-400" />
-            Global Bookings
+            <Car className="w-4 h-4 text-sky-400" />
+            Fleet Oversight
           </Link>
         </div>
       </div>
@@ -116,62 +116,121 @@ export const Dashboard = () => {
       {/* KPI Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {/* Total Garages */}
-        <div className="p-5 rounded-2xl glass-card border border-slate-800 space-y-1">
+        <Link
+          to="/admin/garages"
+          className="p-5 rounded-2xl glass-card border border-slate-800 space-y-1 hover:border-cyan-500/50 hover:bg-slate-800/40 transition-all group"
+        >
           <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
             <span>Total Garages</span>
-            <Building2 className="w-4 h-4 text-cyan-400" />
+            <Building2 className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
           </div>
           <p className="text-2xl font-extrabold text-cyan-400">{stats?.totalGarages || 0}</p>
-          <p className="text-[11px] text-amber-400 font-semibold">
-            {stats?.pendingGarages || 0} Pending Approvals
+          <p className="text-[11px] text-amber-400 font-semibold flex items-center justify-between">
+            <span>{stats?.pendingGarages || 0} Pending</span>
+            <span className="text-[10px] text-cyan-400 group-hover:underline">Manage →</span>
           </p>
-        </div>
+        </Link>
 
         {/* Total Fleet */}
-        <div className="p-5 rounded-2xl glass-card border border-slate-800 space-y-1">
+        <Link
+          to="/admin/cars"
+          className="p-5 rounded-2xl glass-card border border-slate-800 space-y-1 hover:border-sky-500/50 hover:bg-slate-800/40 transition-all group"
+        >
           <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
             <span>Total Fleet</span>
-            <Car className="w-4 h-4 text-sky-400" />
+            <Car className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
           </div>
           <p className="text-2xl font-extrabold text-white">{stats?.totalCars || 0}</p>
-          <p className="text-[11px] text-emerald-400">{stats?.availableCars || 0} available for rent</p>
-        </div>
+          <p className="text-[11px] text-emerald-400 flex items-center justify-between">
+            <span>{stats?.availableCars || 0} available</span>
+            <span className="text-[10px] text-sky-400 group-hover:underline">Manage →</span>
+          </p>
+        </Link>
 
         {/* Total Bookings */}
-        <div className="p-5 rounded-2xl glass-card border border-slate-800 space-y-1">
+        <Link
+          to="/admin/bookings"
+          className="p-5 rounded-2xl glass-card border border-slate-800 space-y-1 hover:border-purple-500/50 hover:bg-slate-800/40 transition-all group"
+        >
           <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
             <span>Total Bookings</span>
-            <Calendar className="w-4 h-4 text-purple-400" />
+            <Calendar className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />
           </div>
           <p className="text-2xl font-extrabold text-purple-300">{stats?.totalBookings || 0}</p>
-          <p className="text-[11px] text-slate-500">{stats?.activeBookings || 0} currently active</p>
-        </div>
+          <p className="text-[11px] text-slate-400 flex items-center justify-between">
+            <span>{stats?.activeBookings || 0} active</span>
+            <span className="text-[10px] text-purple-400 group-hover:underline">View →</span>
+          </p>
+        </Link>
 
         {/* Platform Users */}
-        <div className="p-5 rounded-2xl glass-card border border-slate-800 space-y-1">
+        <Link
+          to="/admin/users"
+          className="p-5 rounded-2xl glass-card border border-slate-800 space-y-1 hover:border-pink-500/50 hover:bg-slate-800/40 transition-all group"
+        >
           <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
             <span>Platform Users</span>
-            <Users className="w-4 h-4 text-pink-400" />
+            <Users className="w-4 h-4 text-pink-400 group-hover:scale-110 transition-transform" />
           </div>
           <p className="text-2xl font-extrabold text-white">
             {(stats?.totalCustomers || 0) + (stats?.totalOwners || 0)}
           </p>
-          <p className="text-[11px] text-slate-500">
-            {stats?.totalOwners || 0} Owners • {stats?.totalCustomers || 0} Customers
+          <p className="text-[11px] text-slate-400 flex items-center justify-between">
+            <span>{stats?.totalOwners || 0} Owners • {stats?.totalCustomers || 0} Cust</span>
+            <span className="text-[10px] text-pink-400 group-hover:underline">Manage →</span>
           </p>
-        </div>
+        </Link>
 
-        {/* Gross Revenue */}
-        <div className="p-5 rounded-2xl glass-card border border-slate-800 space-y-1 col-span-2 sm:col-span-1">
+        {/* Platform Net Revenue (15% Take-Rate) */}
+        <div className="p-5 rounded-2xl glass-card border border-emerald-500/30 space-y-1 col-span-2 sm:col-span-1 bg-gradient-to-b from-slate-900 to-emerald-950/20">
           <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-            <span>Gross Revenue</span>
-            <DollarSign className="w-4 h-4 text-emerald-400" />
+            <span className="text-emerald-300 font-semibold flex items-center gap-1">
+              <DollarSign className="w-3.5 h-3.5 text-emerald-400" /> Platform Revenue
+            </span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40">
+              15% Take-Rate
+            </span>
           </div>
           <p className="text-2xl font-extrabold text-emerald-400 font-mono">
-            ${stats?.totalRevenue || '0.00'}
+            ${stats?.platformCommission || '0.00'}
           </p>
-          <p className="text-[11px] text-slate-500">From completed bookings</p>
+          <div className="text-[10px] text-slate-400 space-y-0.5 pt-0.5 border-t border-slate-800/80">
+            <div className="flex justify-between">
+              <span>Gross GMV:</span>
+              <span className="text-slate-300 font-mono">${stats?.totalRevenue || '0.00'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Partner Payouts:</span>
+              <span className="text-indigo-300 font-mono">${stats?.ownerPayouts || '0.00'}</span>
+            </div>
+          </div>
         </div>
+      </div>
+
+      {/* Monetization Model & Financial Summary Banner */}
+      <div className="p-5 rounded-2xl glass-panel border border-slate-800 bg-slate-950/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 flex-shrink-0">
+            <DollarSign className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-white flex items-center gap-2">
+              Platform Monetization Architecture
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">
+                15% Commission / 85% Partner Split
+              </span>
+            </h4>
+            <p className="text-xs text-slate-400">
+              DriveElite retains a 15% platform take-rate on all completed rentals for payment processing, insurance & platform maintenance. Garage partners receive 85% net earnings.
+            </p>
+          </div>
+        </div>
+        <Link
+          to="/admin/analytics"
+          className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1.5 transition-colors whitespace-nowrap self-stretch sm:self-auto justify-center"
+        >
+          View Full Financial Analytics →
+        </Link>
       </div>
 
       {/* SECTION 1: Pending Garage Approvals Queue */}
@@ -401,29 +460,16 @@ export const Dashboard = () => {
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       {b.status === 'PENDING' ? (
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            onClick={() => handleUpdateBookingStatus(b.id, 'APPROVED')}
-                            disabled={actionLoading === `booking-${b.id}`}
-                            className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg text-[11px] transition-colors"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            onClick={() => handleUpdateBookingStatus(b.id, 'REJECTED')}
-                            disabled={actionLoading === `booking-${b.id}`}
-                            className="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-semibold rounded-lg text-[11px] transition-colors"
-                          >
-                            Reject
-                          </button>
-                        </div>
+                        <span className="text-[11px] text-amber-400 font-medium italic">
+                          Awaiting Owner Review
+                        </span>
                       ) : b.status === 'APPROVED' ? (
                         <button
                           onClick={() => handleUpdateBookingStatus(b.id, 'COMPLETED')}
                           disabled={actionLoading === `booking-${b.id}`}
-                          className="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-lg text-[11px] transition-colors"
+                          className="px-2.5 py-1 bg-sky-600/80 hover:bg-sky-500 text-white font-semibold rounded-lg text-[11px] transition-colors"
                         >
-                          Complete
+                          Mark Completed
                         </button>
                       ) : (
                         <span className="text-[11px] text-slate-500">—</span>

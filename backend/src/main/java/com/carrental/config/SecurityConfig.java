@@ -67,7 +67,12 @@ public class SecurityConfig {
                         // Garage Owner endpoints
                         .requestMatchers("/api/owner/**").hasAnyAuthority("ROLE_GARAGE_OWNER", "ROLE_ADMIN")
 
-                        // Customer / Authenticated user endpoints
+                        // Customer endpoints
+                        .requestMatchers(HttpMethod.GET, "/api/customer/cars/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/customer/cars/check-availability").permitAll()
+                        .requestMatchers("/api/customer/**").hasAnyAuthority("ROLE_CUSTOMER", "ROLE_ADMIN")
+
+                        // Authenticated user endpoints
                         .requestMatchers("/api/bookings/**").authenticated()
                         .requestMatchers("/api/users/**").authenticated()
 

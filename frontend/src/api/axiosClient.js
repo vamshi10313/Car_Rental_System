@@ -69,11 +69,21 @@ axiosClient.interceptors.response.use(
       notifyColdStart(false);
     }
 
-    const message =
+    let message =
       error.response?.data?.message ||
-      error.response?.data?.error ||
-      (error.code === 'ECONNABORTED' ? 'Cloud server took too long to wake up. Please try again.' : error.message) ||
-      'Something went wrong. Please try again.';
+      error.response?.data?.error;
+
+    if (error.response?.data?.data && typeof error.response.data.data === 'object') {
+      const fieldErrors = Object.values(error.response.data.data).filter(Boolean);
+      if (fieldErrors.length > 0) {
+        message = fieldErrors.join(' • ');
+      }
+    }
+
+    if (!message) {
+      message = (error.code === 'ECONNABORTED' ? 'Cloud server took too long to wake up. Please try again.' : error.message) ||
+        'Something went wrong. Please try again.';
+    }
 
     if (error.response?.status === 401 && !window.location.pathname.includes('/login')) {
       localStorage.removeItem('token');
@@ -82,6 +92,7 @@ axiosClient.interceptors.response.use(
     }
 
     return Promise.reject(new Error(message));
+
   }
 );
 

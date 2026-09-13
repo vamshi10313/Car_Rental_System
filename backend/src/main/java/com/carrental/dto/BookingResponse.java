@@ -121,12 +121,20 @@ public class BookingResponse {
         this.fromDate = fromDate;
     }
 
+    public LocalDate getStartDate() {
+        return fromDate;
+    }
+
     public LocalDate getToDate() {
         return toDate;
     }
 
     public void setToDate(LocalDate toDate) {
         this.toDate = toDate;
+    }
+
+    public LocalDate getEndDate() {
+        return toDate;
     }
 
     public Integer getDays() {

@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export const ProtectedRoute = ({ children, requireAdmin = false, requireOwner = false }) => {
+export const ProtectedRoute = ({ children, requireAdmin = false, requireOwner = false, requireCustomer = false }) => {
   const { user, isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
@@ -19,11 +19,26 @@ export const ProtectedRoute = ({ children, requireAdmin = false, requireOwner = 
   }
 
   if (requireAdmin && user?.role !== 'ROLE_ADMIN') {
-    return <Navigate to="/" replace />;
+    if (user?.role === 'ROLE_GARAGE_OWNER') {
+      return <Navigate to="/owner/dashboard" replace />;
+    }
+    return <Navigate to="/customer/home" replace />;
   }
 
-  if (requireOwner && user?.role !== 'ROLE_GARAGE_OWNER' && user?.role !== 'ROLE_ADMIN') {
-    return <Navigate to="/" replace />;
+  if (requireOwner && user?.role !== 'ROLE_GARAGE_OWNER') {
+    if (user?.role === 'ROLE_ADMIN') {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    return <Navigate to="/customer/home" replace />;
+  }
+
+  if (requireCustomer && user?.role !== 'ROLE_CUSTOMER') {
+    if (user?.role === 'ROLE_ADMIN') {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    if (user?.role === 'ROLE_GARAGE_OWNER') {
+      return <Navigate to="/owner/dashboard" replace />;
+    }
   }
 
   return children;

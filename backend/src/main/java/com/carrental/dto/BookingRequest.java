@@ -1,5 +1,6 @@
 package com.carrental.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -11,9 +12,11 @@ public class BookingRequest {
 
     @NotNull(message = "Start date is required")
     @FutureOrPresent(message = "Start date cannot be in the past")
+    @JsonAlias({"startDate", "fromDate"})
     private LocalDate fromDate;
 
     @NotNull(message = "End date is required")
+    @JsonAlias({"endDate", "toDate"})
     private LocalDate toDate;
 
     private String pickupLocation;
@@ -48,6 +51,22 @@ public class BookingRequest {
         this.toDate = toDate;
     }
 
+    public LocalDate getStartDate() {
+        return fromDate;
+    }
+
+    public void setStartDate(LocalDate startDate) {
+        this.fromDate = startDate;
+    }
+
+    public LocalDate getEndDate() {
+        return toDate;
+    }
+
+    public void setEndDate(LocalDate endDate) {
+        this.toDate = endDate;
+    }
+
     public String getPickupLocation() {
         return pickupLocation;
     }
@@ -72,3 +91,4 @@ public class BookingRequest {
         this.notes = notes;
     }
 }
+

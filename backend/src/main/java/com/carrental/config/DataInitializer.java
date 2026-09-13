@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Component
@@ -337,29 +338,60 @@ public class DataInitializer implements CommandLineRunner {
         // ==========================================
         // 5. SAMPLE BOOKINGS
         // ==========================================
-        if (bookingRepository.count() == 0) {
-            Booking b1 = new Booking(null, customer1, car1, gApexHyd,
-                    LocalDate.now().plusDays(2), LocalDate.now().plusDays(5),
-                    3, new BigDecimal("285.00"), Booking.BookingStatus.APPROVED,
-                    Booking.PaymentStatus.PAID, "Hitech City Metro Hub", "Hitech City Metro Hub",
-                    "Flight arriving at 2 PM, please have vehicle charged to 90%");
+        // ==========================================
+        // 5. SAMPLE BOOKINGS (Historical Multi-Month Dataset)
+        // ==========================================
+        if (bookingRepository.count() < 10) {
+            int currentYear = LocalDate.now().getYear();
 
-            Booking b2 = new Booking(null, customer2, car10, gSiliconBlr,
-                    LocalDate.now().plusDays(7), LocalDate.now().plusDays(10),
-                    3, new BigDecimal("360.00"), Booking.BookingStatus.PENDING,
-                    Booking.PaymentStatus.PENDING, "Koramangala 4th Block Hub", "Koramangala 4th Block Hub",
-                    "Tech conference executive travel");
+            // Seed bookings across months to populate rich analytics
+            createHistoricalBooking(customer1, car1, gApexHyd, LocalDate.of(currentYear, 1, 10), 3, new BigDecimal("285.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Hitech City Hub", "Hitech City Hub", "Corporate executive travel");
+            createHistoricalBooking(customer2, car2, gApexHyd, LocalDate.of(currentYear, 1, 20), 4, new BigDecimal("700.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Madhapur Hub", "Madhapur Hub", "VIP client trip");
 
-            Booking b3 = new Booking(null, customer1, car17, gMarineBom,
-                    LocalDate.now().minusDays(10), LocalDate.now().minusDays(7),
-                    3, new BigDecimal("870.00"), Booking.BookingStatus.COMPLETED,
-                    Booking.PaymentStatus.PAID, "Bandra West Promenade Hub", "Bandra West Promenade Hub",
-                    "Weekend coastal luxury tour");
+            createHistoricalBooking(customer1, car10, gSiliconBlr, LocalDate.of(currentYear, 2, 5), 3, new BigDecimal("360.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Koramangala Hub", "Koramangala Hub", "Tech conference rental");
+            createHistoricalBooking(customer2, car11, gSiliconBlr, LocalDate.of(currentYear, 2, 14), 4, new BigDecimal("440.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Koramangala Hub", "Koramangala Hub", "Weekend getaway");
+            createHistoricalBooking(customer1, car14, gIndiranagar, LocalDate.of(currentYear, 2, 22), 5, new BigDecimal("900.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Indiranagar Hub", "Indiranagar Hub", "Luxury crossover rental");
 
-            bookingRepository.save(b1);
-            bookingRepository.save(b2);
-            bookingRepository.save(b3);
+            createHistoricalBooking(customer2, car17, gMarineBom, LocalDate.of(currentYear, 3, 4), 3, new BigDecimal("870.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Bandra West Hub", "Bandra West Hub", "Coastal expressway drive");
+            createHistoricalBooking(customer1, car19, gMarineBom, LocalDate.of(currentYear, 3, 15), 4, new BigDecimal("640.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Bandra West Hub", "Bandra West Hub", "Muscle car experience");
+            createHistoricalBooking(customer2, car20, gAndheri, LocalDate.of(currentYear, 3, 24), 6, new BigDecimal("540.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Andheri East Hub", "Andheri East Hub", "Family vacation");
+
+            createHistoricalBooking(customer1, car22, gDelhi, LocalDate.of(currentYear, 4, 8), 4, new BigDecimal("660.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Connaught Place Hub", "Connaught Place Hub", "Diplomatic summit");
+            createHistoricalBooking(customer2, car24, gGurgaon, LocalDate.of(currentYear, 4, 18), 3, new BigDecimal("720.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Cyber City Hub", "Cyber City Hub", "Hyper-electric test drive");
+            createHistoricalBooking(customer1, car3, gApexHyd, LocalDate.of(currentYear, 4, 25), 5, new BigDecimal("550.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Hitech City Hub", "Hitech City Hub", "Highway roadtrip");
+
+            createHistoricalBooking(customer2, car13, gIndiranagar, LocalDate.of(currentYear, 5, 2), 4, new BigDecimal("1040.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Indiranagar Hub", "Indiranagar Hub", "Supercar weekend");
+            createHistoricalBooking(customer1, car8, gApexHyd, LocalDate.of(currentYear, 5, 12), 5, new BigDecimal("950.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Jubilee Hills Hub", "Jubilee Hills Hub", "Executive sedan reservation");
+            createHistoricalBooking(customer2, car25, gChennai, LocalDate.of(currentYear, 5, 20), 4, new BigDecimal("340.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Anna Nagar Hub", "Anna Nagar Hub", "Beach highway cruise");
+
+            createHistoricalBooking(customer1, car18, gMarineBom, LocalDate.of(currentYear, 6, 6), 4, new BigDecimal("840.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Bandra West Hub", "Bandra West Hub", "Exotic EV tour");
+            createHistoricalBooking(customer2, car4, gApexHyd, LocalDate.of(currentYear, 6, 15), 5, new BigDecimal("525.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Madhapur Hub", "Madhapur Hub", "Electric lounge trip");
+            createHistoricalBooking(customer1, car15, gWhitefield, LocalDate.of(currentYear, 6, 23), 6, new BigDecimal("510.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Whitefield Hub", "Whitefield Hub", "Family road trip");
+
+            createHistoricalBooking(customer2, car23, gDelhi, LocalDate.of(currentYear, 7, 5), 4, new BigDecimal("780.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Connaught Place Hub", "Connaught Place Hub", "VIP summit transport");
+            createHistoricalBooking(customer1, car26, gChennai, LocalDate.of(currentYear, 7, 14), 5, new BigDecimal("275.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Anna Nagar Hub", "Anna Nagar Hub", "City commuter rental");
+            createHistoricalBooking(customer2, car5, gApexHyd, LocalDate.of(currentYear, 7, 22), 4, new BigDecimal("280.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Madhapur Hub", "Madhapur Hub", "Off-road adventure");
+
+            createHistoricalBooking(customer1, car2, gApexHyd, LocalDate.of(currentYear, 8, 3), 4, new BigDecimal("700.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Madhapur Hub", "Madhapur Hub", "Sportscar tracking event");
+            createHistoricalBooking(customer2, car11, gSiliconBlr, LocalDate.of(currentYear, 8, 12), 5, new BigDecimal("550.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Koramangala Hub", "Koramangala Hub", "Airport shuttle & commute");
+            createHistoricalBooking(customer1, car21, gAndheri, LocalDate.of(currentYear, 8, 21), 4, new BigDecimal("460.00"), Booking.BookingStatus.COMPLETED, Booking.PaymentStatus.PAID, "Andheri East Hub", "Andheri East Hub", "Corporate team commute");
+
+            createHistoricalBooking(customer2, car1, gApexHyd, LocalDate.of(currentYear, 9, 2), 3, new BigDecimal("285.00"), Booking.BookingStatus.APPROVED, Booking.PaymentStatus.PAID, "Hitech City Hub", "Hitech City Hub", "Upcoming client rental");
+            createHistoricalBooking(customer1, car10, gSiliconBlr, LocalDate.of(currentYear, 9, 8), 4, new BigDecimal("480.00"), Booking.BookingStatus.APPROVED, Booking.PaymentStatus.PAID, "Koramangala Hub", "Koramangala Hub", "Active executive rental");
+            createHistoricalBooking(customer2, car17, gMarineBom, LocalDate.of(currentYear, 9, 15), 3, new BigDecimal("870.00"), Booking.BookingStatus.PENDING, Booking.PaymentStatus.PENDING, "Bandra West Hub", "Bandra West Hub", "Awaiting owner confirmation");
+
+            createHistoricalBooking(customer1, car9, gApexHyd, LocalDate.of(currentYear, 10, 4), 4, new BigDecimal("600.00"), Booking.BookingStatus.APPROVED, Booking.PaymentStatus.PAID, "Jubilee Hills Hub", "Jubilee Hills Hub", "Conference VIP transport");
+            createHistoricalBooking(customer2, car14, gIndiranagar, LocalDate.of(currentYear, 11, 10), 5, new BigDecimal("900.00"), Booking.BookingStatus.APPROVED, Booking.PaymentStatus.PAID, "Indiranagar Hub", "Indiranagar Hub", "Holiday luxury tour");
+            createHistoricalBooking(customer1, car13, gIndiranagar, LocalDate.of(currentYear, 12, 20), 4, new BigDecimal("1040.00"), Booking.BookingStatus.APPROVED, Booking.PaymentStatus.PAID, "Indiranagar Hub", "Indiranagar Hub", "Year-end holiday getaway");
         }
+    }
+
+    private void createHistoricalBooking(User user, Car car, Garage garage, LocalDate fromDate, int days,
+                                        BigDecimal totalPrice, Booking.BookingStatus status,
+                                        Booking.PaymentStatus paymentStatus, String pickup, String returnLoc, String notes) {
+        Booking b = new Booking(null, user, car, garage, fromDate, fromDate.plusDays(days), days, totalPrice, status, paymentStatus, pickup, returnLoc, notes);
+        b.setCreatedAt(fromDate.atTime(10, 30));
+        bookingRepository.save(b);
     }
 
     // Idempotent Helper Methods

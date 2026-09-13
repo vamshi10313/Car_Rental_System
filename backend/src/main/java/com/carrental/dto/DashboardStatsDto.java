@@ -98,6 +98,34 @@ public class DashboardStatsDto {
         this.totalRevenue = totalRevenue;
     }
 
+    private BigDecimal platformCommission;
+    private BigDecimal ownerPayouts;
+    private Double commissionRate = 15.0;
+
+    public BigDecimal getPlatformCommission() {
+        return platformCommission;
+    }
+
+    public void setPlatformCommission(BigDecimal platformCommission) {
+        this.platformCommission = platformCommission;
+    }
+
+    public BigDecimal getOwnerPayouts() {
+        return ownerPayouts;
+    }
+
+    public void setOwnerPayouts(BigDecimal ownerPayouts) {
+        this.ownerPayouts = ownerPayouts;
+    }
+
+    public Double getCommissionRate() {
+        return commissionRate;
+    }
+
+    public void setCommissionRate(Double commissionRate) {
+        this.commissionRate = commissionRate;
+    }
+
     public List<BookingResponse> getRecentBookings() {
         return recentBookings;
     }

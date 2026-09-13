@@ -46,7 +46,7 @@ export const Register = () => {
       } else if (user?.role === 'ROLE_GARAGE_OWNER') {
         navigate('/owner/dashboard', { replace: true });
       } else {
-        navigate('/cars', { replace: true });
+        navigate('/customer/home', { replace: true });
       }
     } catch (err) {
       setError(err.message || 'Registration failed');

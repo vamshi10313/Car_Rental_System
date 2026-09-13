@@ -33,15 +33,51 @@ export const bookingApi = {
 };
 
 export const ownerApi = {
+  // Dashboard Overview
+  getDashboardStats: () => axiosClient.get('/owner/dashboard'),
+
+  // Garage Profile
   getGarage: () => axiosClient.get('/owner/garage'),
+  getMyGarage: () => axiosClient.get('/owner/garage'),
   saveGarage: (data) => axiosClient.post('/owner/garage', data),
-  getCars: () => axiosClient.get('/owner/cars'),
+  updateGarage: (data) => axiosClient.put('/owner/garage', data),
+
+  // Fleet Management
+  getCars: (params) => axiosClient.get('/owner/cars', { params }),
+  getMyCars: (params) => axiosClient.get('/owner/cars', { params }),
+  getCarById: (id) => axiosClient.get(`/owner/cars/${id}`),
   addCar: (carData) => axiosClient.post('/owner/cars', carData),
   updateCar: (id, carData) => axiosClient.put(`/owner/cars/${id}`, carData),
+  toggleCarStatus: (id) => axiosClient.patch(`/owner/cars/${id}/toggle-status`),
+  toggleCarAvailability: (id) => axiosClient.patch(`/owner/cars/${id}/toggle-status`),
   deleteCar: (id) => axiosClient.delete(`/owner/cars/${id}`),
-  getBookings: (status) => axiosClient.get('/owner/bookings', { params: { status } }),
+
+  // Bookings & Conflict Approval
+  getBookings: (params) => axiosClient.get('/owner/bookings', { params: typeof params === 'string' ? { status: params } : params }),
+  getMyBookings: (params) => axiosClient.get('/owner/bookings', { params: typeof params === 'string' ? { status: params } : params }),
+  getBookingById: (id) => axiosClient.get(`/owner/bookings/${id}`),
+  approveBooking: (id) => axiosClient.patch(`/owner/bookings/${id}/approve`),
+  rejectBooking: (id, reason) => axiosClient.patch(`/owner/bookings/${id}/reject`),
+  completeBooking: (id) => axiosClient.put(`/owner/bookings/${id}/status`, null, { params: { status: 'COMPLETED' } }),
   updateBookingStatus: (id, status) => axiosClient.put(`/owner/bookings/${id}/status`, null, { params: { status } }),
-  getDashboardStats: () => axiosClient.get('/owner/dashboard'),
+
+  // Calendar & Availability
+  getCalendar: (params) => axiosClient.get('/owner/calendar', { params }),
+  getMyCalendarEvents: (month, year) => axiosClient.get('/owner/calendar', { params: { month, year } }),
+
+  // Revenue & Settlement Ledger
+  getRevenue: () => axiosClient.get('/owner/revenue'),
+  getMyRevenue: () => axiosClient.get('/owner/revenue'),
+
+  // Analytics
+  getAnalytics: () => axiosClient.get('/owner/analytics'),
+  getMyAnalytics: () => axiosClient.get('/owner/analytics'),
+
+  // Profile
+  getProfile: () => axiosClient.get('/owner/profile'),
+  getMyProfile: () => axiosClient.get('/owner/profile'),
+  updateProfile: (data) => axiosClient.put('/owner/profile', data),
+  updateMyProfile: (data) => axiosClient.put('/owner/profile', data),
 };
 
 export const adminApi = {
@@ -66,4 +102,35 @@ export const adminApi = {
 
   // Users
   getAllUsers: () => axiosClient.get('/admin/users'),
+
+  // Analytics
+  getAnalytics: () => axiosClient.get('/admin/analytics'),
+};
+
+export const customerApi = {
+  // Dashboard & Overview
+  getDashboard: () => axiosClient.get('/customer/dashboard'),
+
+  // Cars & Availability
+  getAvailableCars: (params) => axiosClient.get('/customer/cars', { params }),
+  getCarDetails: (id) => axiosClient.get(`/customer/cars/${id}`),
+  checkAvailability: (data) => axiosClient.post('/customer/cars/check-availability', data),
+
+  // Bookings & Lifecycle
+  createBooking: (bookingData) => axiosClient.post('/customer/bookings', bookingData),
+  getMyBookings: (params) => axiosClient.get('/customer/bookings', { params: typeof params === 'string' ? { status: params } : params }),
+  getBookingById: (id) => axiosClient.get(`/customer/bookings/${id}`),
+  cancelBooking: (id) => axiosClient.patch(`/customer/bookings/${id}/cancel`),
+  payBooking: (id) => axiosClient.post(`/customer/bookings/${id}/pay`),
+  getUpcomingRentals: () => axiosClient.get('/customer/upcoming'),
+  getBookingHistory: (params) => axiosClient.get('/customer/history', { params: typeof params === 'string' ? { status: params } : params }),
+
+  // Favorites
+  getFavorites: () => axiosClient.get('/customer/favorites'),
+  addFavorite: (carId) => axiosClient.post(`/customer/favorites/${carId}`),
+  removeFavorite: (carId) => axiosClient.delete(`/customer/favorites/${carId}`),
+
+  // Profile
+  getProfile: () => axiosClient.get('/customer/profile'),
+  updateProfile: (data) => axiosClient.put('/customer/profile', data),
 };

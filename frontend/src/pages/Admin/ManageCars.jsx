@@ -171,19 +171,13 @@ export const ManageCars = () => {
         <div>
           <div className="inline-flex items-center gap-1.5 text-sky-400 text-xs font-semibold tracking-wider uppercase mb-1">
             <Car className="w-4 h-4" />
-            Fleet Management
+            Platform Governance
           </div>
-          <h1 className="text-3xl font-extrabold text-white">Vehicle Inventory</h1>
-          <p className="text-sm text-slate-400 mt-1">Every car is linked to an authorized garage shop in the network.</p>
+          <h1 className="text-3xl font-extrabold text-white">Platform-Wide Fleet Oversight</h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Monitor all vehicle listings registered across verified partner garages. Fleet additions and daily pricing are managed directly by the respective Garage Owners.
+          </p>
         </div>
-
-        <button
-          onClick={handleOpenAdd}
-          className="px-5 py-2.5 bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs rounded-xl shadow-lg shadow-sky-500/20 transition-all flex items-center gap-2 self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          Add New Vehicle
-        </button>
       </div>
 
       {/* Filter and Search */}

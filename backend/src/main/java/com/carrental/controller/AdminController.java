@@ -142,4 +142,13 @@ public class AdminController {
         List<UserDto> users = adminService.getAllUsers();
         return ResponseEntity.ok(ApiResponse.success("Users retrieved", users));
     }
+
+    // --- Platform Analytics ---
+
+    @GetMapping("/analytics")
+    @Operation(summary = "Get platform-wide analytics and performance charts data")
+    public ResponseEntity<ApiResponse<AdminAnalyticsDto>> getAnalytics() {
+        AdminAnalyticsDto analytics = adminService.getAnalytics();
+        return ResponseEntity.ok(ApiResponse.success("Analytics data loaded", analytics));
+    }
 }

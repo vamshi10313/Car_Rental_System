@@ -103,4 +103,23 @@ public class OwnerDashboardStatsDto {
     public void setTotalRevenue(BigDecimal totalRevenue) {
         this.totalRevenue = totalRevenue;
     }
+
+    private BigDecimal netEarnings;
+    private BigDecimal platformFee;
+
+    public BigDecimal getNetEarnings() {
+        return netEarnings;
+    }
+
+    public void setNetEarnings(BigDecimal netEarnings) {
+        this.netEarnings = netEarnings;
+    }
+
+    public BigDecimal getPlatformFee() {
+        return platformFee;
+    }
+
+    public void setPlatformFee(BigDecimal platformFee) {
+        this.platformFee = platformFee;
+    }
 }

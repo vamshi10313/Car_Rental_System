@@ -33,7 +33,7 @@ export const Login = () => {
       } else if (user?.role === 'ROLE_GARAGE_OWNER') {
         navigate('/owner/dashboard', { replace: true });
       } else {
-        navigate(from === '/login' ? '/' : from, { replace: true });
+        navigate(from === '/login' || from === '/' ? '/customer/home' : from, { replace: true });
       }
     } catch (err) {
       setError(err.message || 'Invalid email or password');
@@ -111,6 +111,34 @@ export const Login = () => {
             )}
           </button>
         </form>
+
+        {/* Quick Demo Logins */}
+        <div className="space-y-2 pt-2 border-t border-slate-800/80">
+          <p className="text-[11px] font-semibold text-slate-400 text-center">Quick Demo Access (1-Click Fill):</p>
+          <div className="grid grid-cols-3 gap-2 text-[11px]">
+            <button
+              type="button"
+              onClick={() => { setEmail('owner@apexrentals.com'); setPassword('owner123'); }}
+              className="px-2.5 py-1.5 rounded-lg bg-purple-500/15 border border-purple-500/30 text-purple-300 hover:bg-purple-500/25 font-semibold text-center transition-colors"
+            >
+              🏢 Garage Owner
+            </button>
+            <button
+              type="button"
+              onClick={() => { setEmail('customer@carrental.com'); setPassword('customer123'); }}
+              className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 hover:bg-sky-500/25 font-semibold text-center transition-colors"
+            >
+              👤 Customer
+            </button>
+            <button
+              type="button"
+              onClick={() => { setEmail('admin@carrental.com'); setPassword('admin123'); }}
+              className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25 font-semibold text-center transition-colors"
+            >
+              🛡️ Admin
+            </button>
+          </div>
+        </div>
 
         <p className="text-center text-xs text-slate-400 pt-2 border-t border-slate-800/80">
           Don't have an account yet?{' '}
