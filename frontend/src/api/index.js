@@ -109,28 +109,256 @@ export const adminApi = {
 
 export const customerApi = {
   // Dashboard & Overview
-  getDashboard: () => axiosClient.get('/customer/dashboard'),
+  getDashboard: async () => {
+    try {
+      return await axiosClient.get('/customer/dashboard');
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        const [carsRes, bookingsRes] = await Promise.all([
+          axiosClient.get('/cars/featured').catch(() => ({ data: [] })),
+          axiosClient.get('/bookings/my').catch(() => ({ data: [] })),
+        ]);
+        const cars = Array.isArray(carsRes) ? carsRes : (carsRes?.data || []);
+        const bookings = Array.isArray(bookingsRes) ? bookingsRes : (bookingsRes?.data || []);
+        return {
+          data: {
+            pendingBookingsCount: bookings.filter((b) => b.status === 'PENDING').length,
+            completedRentalsCount: bookings.filter((b) => b.status === 'COMPLETED').length,
+            upcomingRentalsCount: bookings.filter((b) => b.status === 'APPROVED').length,
+            favoritesCount: 0,
+            totalSpent: bookings.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0),
+            recentBookings: bookings.slice(0, 5),
+            recommendedCars: cars.slice(0, 6),
+            favoriteCars: [],
+          },
+        };
+      }
+      throw err;
+    }
+  },
 
   // Cars & Availability
-  getAvailableCars: (params) => axiosClient.get('/customer/cars', { params }),
-  getCarDetails: (id) => axiosClient.get(`/customer/cars/${id}`),
-  checkAvailability: (data) => axiosClient.post('/customer/cars/check-availability', data),
+  getAvailableCars: async (params) => {
+    try {
+      return await axiosClient.get('/customer/cars', { params });
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        return await axiosClient.get('/cars', { params });
+      }
+      throw err;
+    }
+  },
+
+  getCarDetails: async (id) => {
+    try {
+      return await axiosClient.get(`/customer/cars/${id}`);
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        return await axiosClient.get(`/cars/${id}`);
+      }
+      throw err;
+    }
+  },
+
+  checkAvailability: async (data) => {
+    try {
+      return await axiosClient.post('/customer/cars/check-availability', data);
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        const carRes = await axiosClient.get(`/cars/${data.carId}`);
+        const car = carRes?.data !== undefined ? carRes.data : carRes;
+        const from = new Date(data.fromDate || data.startDate);
+        const to = new Date(data.toDate || data.endDate);
+        const hasConflict = (car?.bookedDateRanges || []).some((range) => {
+          const rs = new Date(range.fromDate || range.startDate);
+          const re = new Date(range.toDate || range.endDate);
+          return !(to < rs || from > re);
+        });
+
+        const diffDays = Math.ceil(Math.abs(to - from) / (1000 * 60 * 60 * 24)) + 1;
+        const days = diffDays > 0 ? diffDays : 1;
+        const pricePerDay = car?.pricePerDay || 0;
+        const totalAmount = days * pricePerDay;
+
+        if (hasConflict) {
+          return {
+            data: {
+              available: false,
+              message: 'Selected vehicle has an existing reservation during these dates.',
+              days,
+              pricePerDay,
+              totalAmount: 0,
+            },
+          };
+        }
+        return {
+          data: {
+            available: true,
+            message: 'Vehicle is available for your selected dates!',
+            days,
+            pricePerDay,
+            totalAmount,
+          },
+        };
+      }
+      throw err;
+    }
+  },
 
   // Bookings & Lifecycle
-  createBooking: (bookingData) => axiosClient.post('/customer/bookings', bookingData),
-  getMyBookings: (params) => axiosClient.get('/customer/bookings', { params: typeof params === 'string' ? { status: params } : params }),
-  getBookingById: (id) => axiosClient.get(`/customer/bookings/${id}`),
-  cancelBooking: (id) => axiosClient.patch(`/customer/bookings/${id}/cancel`),
-  payBooking: (id) => axiosClient.post(`/customer/bookings/${id}/pay`),
-  getUpcomingRentals: () => axiosClient.get('/customer/upcoming'),
-  getBookingHistory: (params) => axiosClient.get('/customer/history', { params: typeof params === 'string' ? { status: params } : params }),
+  createBooking: async (bookingData) => {
+    try {
+      return await axiosClient.post('/customer/bookings', bookingData);
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        return await axiosClient.post('/bookings', bookingData);
+      }
+      throw err;
+    }
+  },
+
+  getMyBookings: async (params) => {
+    try {
+      return await axiosClient.get('/customer/bookings', { params: typeof params === 'string' ? { status: params } : params });
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        return await axiosClient.get('/bookings/my');
+      }
+      throw err;
+    }
+  },
+
+  getBookingById: async (id) => {
+    try {
+      return await axiosClient.get(`/customer/bookings/${id}`);
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        const listRes = await axiosClient.get('/bookings/my');
+        const list = Array.isArray(listRes) ? listRes : (listRes?.data || []);
+        const found = list.find((b) => String(b.id) === String(id));
+        if (found) return { data: found };
+      }
+      throw err;
+    }
+  },
+
+  cancelBooking: async (id) => {
+    try {
+      return await axiosClient.patch(`/customer/bookings/${id}/cancel`);
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        return await axiosClient.put(`/bookings/${id}/cancel`);
+      }
+      throw err;
+    }
+  },
+
+  payBooking: async (id) => {
+    try {
+      return await axiosClient.post(`/customer/bookings/${id}/pay`);
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        return await axiosClient.put(`/bookings/${id}/pay`);
+      }
+      throw err;
+    }
+  },
+
+  getUpcomingRentals: async () => {
+    try {
+      return await axiosClient.get('/customer/upcoming');
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        const listRes = await axiosClient.get('/bookings/my');
+        const list = Array.isArray(listRes) ? listRes : (listRes?.data || []);
+        const today = new Date().toISOString().split('T')[0];
+        return {
+          data: list.filter((b) => (b.status === 'APPROVED' || b.status === 'PENDING') && (b.toDate || b.endDate || '') >= today),
+        };
+      }
+      throw err;
+    }
+  },
+
+  getBookingHistory: async (params) => {
+    try {
+      return await axiosClient.get('/customer/history', { params: typeof params === 'string' ? { status: params } : params });
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        const listRes = await axiosClient.get('/bookings/my');
+        const list = Array.isArray(listRes) ? listRes : (listRes?.data || []);
+        return {
+          data: list.filter((b) => b.status === 'COMPLETED' || b.status === 'CANCELLED' || b.status === 'REJECTED'),
+        };
+      }
+      throw err;
+    }
+  },
 
   // Favorites
-  getFavorites: () => axiosClient.get('/customer/favorites'),
-  addFavorite: (carId) => axiosClient.post(`/customer/favorites/${carId}`),
-  removeFavorite: (carId) => axiosClient.delete(`/customer/favorites/${carId}`),
+  getFavorites: async () => {
+    try {
+      return await axiosClient.get('/customer/favorites');
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        const stored = localStorage.getItem('driveelite_favorites');
+        return { data: stored ? JSON.parse(stored) : [] };
+      }
+      throw err;
+    }
+  },
+
+  addFavorite: async (carId) => {
+    try {
+      return await axiosClient.post(`/customer/favorites/${carId}`);
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        const stored = JSON.parse(localStorage.getItem('driveelite_favorites') || '[]');
+        if (!stored.some((f) => String(f.carId || f.id) === String(carId))) {
+          stored.push({ carId: Number(carId) });
+          localStorage.setItem('driveelite_favorites', JSON.stringify(stored));
+        }
+        return { data: null };
+      }
+      throw err;
+    }
+  },
+
+  removeFavorite: async (carId) => {
+    try {
+      return await axiosClient.delete(`/customer/favorites/${carId}`);
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        const stored = JSON.parse(localStorage.getItem('driveelite_favorites') || '[]');
+        const filtered = stored.filter((f) => String(f.carId || f.id) !== String(carId));
+        localStorage.setItem('driveelite_favorites', JSON.stringify(filtered));
+        return { data: null };
+      }
+      throw err;
+    }
+  },
 
   // Profile
-  getProfile: () => axiosClient.get('/customer/profile'),
-  updateProfile: (data) => axiosClient.put('/customer/profile', data),
+  getProfile: async () => {
+    try {
+      return await axiosClient.get('/customer/profile');
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        return await axiosClient.get('/auth/me');
+      }
+      throw err;
+    }
+  },
+
+  updateProfile: async (data) => {
+    try {
+      return await axiosClient.put('/customer/profile', data);
+    } catch (err) {
+      if (err.message && err.message.includes('No static resource')) {
+        return { data };
+      }
+      throw err;
+    }
+  },
 };
+
