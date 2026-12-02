@@ -42,7 +42,7 @@ export const CarCatalog = () => {
   const [selectedCarType, setSelectedCarType] = useState('');
   const [selectedFuel, setSelectedFuel] = useState('');
   const [selectedTransmission, setSelectedTransmission] = useState('');
-  const [maxPrice, setMaxPrice] = useState(400);
+  const [maxPrice, setMaxPrice] = useState(5000);
   const [availableOnly, setAvailableOnly] = useState(false);
   const [sortBy, setSortBy] = useState('featured');
 
@@ -131,7 +131,7 @@ export const CarCatalog = () => {
     setSelectedCarType('');
     setSelectedFuel('');
     setSelectedTransmission('');
-    setMaxPrice(400);
+    setMaxPrice(5000);
     setAvailableOnly(false);
     setSortBy('featured');
     setSearchParams({});
@@ -223,7 +223,7 @@ export const CarCatalog = () => {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tesla, BMW, SUV..."
+                placeholder="Innova, Swift, Creta, SUV..."
                 className="w-full pl-10 pr-4 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
               />
             </div>
@@ -335,13 +335,13 @@ export const CarCatalog = () => {
           <div className="w-full sm:w-64 space-y-1">
             <div className="flex justify-between text-xs font-medium text-slate-300">
               <span>Max Daily Rate:</span>
-              <span className="text-sky-400 font-bold">${maxPrice}/day</span>
+              <span className="text-sky-400 font-bold">₹{maxPrice}/day</span>
             </div>
             <input
               type="range"
-              min="50"
-              max="500"
-              step="10"
+              min="500"
+              max="10000"
+              step="500"
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full accent-sky-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer"

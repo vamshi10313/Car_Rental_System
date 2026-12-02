@@ -402,7 +402,7 @@ export function OwnerBookings() {
                     <div className="flex items-center gap-3">
                       {getStatusBadge(b.status)}
                       <div className="text-right">
-                        <p className="text-sm font-bold text-white">${totalAmount}</p>
+                        <p className="text-sm font-bold text-white">₹{totalAmount}</p>
                         <p className="text-[10px] text-emerald-400 font-medium">Net: ${ownerPayout}</p>
                       </div>
                     </div>
@@ -513,7 +513,7 @@ export function OwnerBookings() {
                         <div className="space-y-1.5 text-xs">
                           <div className="flex justify-between text-slate-300">
                             <span>Gross Booking Total</span>
-                            <span className="font-semibold text-white">${totalAmount}</span>
+                            <span className="font-semibold text-white">₹{totalAmount}</span>
                           </div>
                           <div className="flex justify-between text-slate-400">
                             <span>DriveElite Platform Fee (15%)</span>
@@ -521,7 +521,7 @@ export function OwnerBookings() {
                           </div>
                           <div className="pt-2 border-t border-slate-800 flex justify-between text-emerald-400 font-bold text-sm">
                             <span>Owner Net Payout (85%)</span>
-                            <span>${ownerPayout}</span>
+                            <span>₹{ownerPayout}</span>
                           </div>
                         </div>
                         <div className="text-[10px] text-slate-500 bg-slate-800/40 p-2 rounded-lg">

@@ -26,7 +26,7 @@ export function AvailableCars() {
   const [selectedCarType, setSelectedCarType] = useState(searchParams.get('carType') || '');
   const [selectedFuel, setSelectedFuel] = useState(searchParams.get('fuelType') || '');
   const [selectedTransmission, setSelectedTransmission] = useState(searchParams.get('transmission') || '');
-  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || 500);
+  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || 5000);
   const [fromDate, setFromDate] = useState(searchParams.get('fromDate') || '');
   const [toDate, setToDate] = useState(searchParams.get('toDate') || '');
   const [sortBy, setSortBy] = useState('featured');
@@ -144,6 +144,19 @@ export function AvailableCars() {
     }
   };
 
+  // Fallback images per car type
+  const getCarImage = (car) => {
+    if (car.imageUrl) return car.imageUrl;
+    const fallbacks = {
+      SUV:         'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=800&auto=format&fit=crop&q=80',
+      SEDAN:       'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80',
+      LUXURY:      'https://images.unsplash.com/photo-1563720223185-11003d516935?w=800&auto=format&fit=crop&q=80',
+      HATCHBACK:   'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=800&auto=format&fit=crop&q=80',
+      CONVERTIBLE: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&auto=format&fit=crop&q=80',
+    };
+    return fallbacks[car.carType] || fallbacks.SEDAN;
+  };
+
   // Sorting
   const sortedCars = [...cars].sort((a, b) => {
     if (sortBy === 'priceAsc') return (a.pricePerDay || 0) - (b.pricePerDay || 0);
@@ -159,7 +172,7 @@ export function AvailableCars() {
     Boolean(selectedCarType),
     Boolean(selectedFuel),
     Boolean(selectedTransmission),
-    maxPrice < 500,
+    maxPrice < 10000,
     Boolean(fromDate),
     Boolean(toDate),
     Boolean(searchQuery.trim()),
@@ -391,21 +404,21 @@ export function AvailableCars() {
               <div className="space-y-2 pt-2 border-t border-slate-800">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-300 uppercase tracking-wider">Max Price / Day</span>
-                  <span className="font-bold text-sky-400">${maxPrice}/day</span>
+                  <span className="font-bold text-sky-400">₹{maxPrice}/day</span>
                 </div>
                 <input
                   type="range"
-                  min="50"
-                  max="800"
-                  step="25"
+                  min="500"
+                  max="10000"
+                  step="500"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
                   className="w-full accent-sky-500 bg-slate-800 rounded-lg cursor-pointer h-1.5"
                 />
                 <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-                  <span>$50</span>
-                  <span>$400</span>
-                  <span>$800+</span>
+                  <span>₹500</span>
+                  <span>₹5,000</span>
+                  <span>₹10,000+</span>
                 </div>
               </div>
 
@@ -504,7 +517,7 @@ export function AvailableCars() {
                       {/* Image Header */}
                       <div className="relative h-48 w-full overflow-hidden bg-slate-950">
                         <img
-                          src={car.imageUrl || 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80'}
+                          src={getCarImage(car)}
                           alt={car.name}
                           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                           loading="lazy"
@@ -578,12 +591,12 @@ export function AvailableCars() {
                         {/* Price & Booking Link */}
                         <div className="flex items-center justify-between pt-1">
                           <div>
-                            <span className="text-xl font-extrabold text-white">${car.pricePerDay}</span>
+                            <span className="text-xl font-extrabold text-white">₹{car.pricePerDay}</span>
                             <span className="text-xs text-slate-400 ml-1">/ day</span>
                           </div>
 
                           <Link
-                            to={`/customer/cars/${car.id}${fromDate && toDate ? `?fromDate=${fromDate}&toDate=${toDate}` : ''}`}
+                            to={`/cars/${car.id}${fromDate && toDate ? `?fromDate=${fromDate}&toDate=${toDate}` : ''}`}
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-lg shadow-sky-500/20 transition-all hover:scale-[1.02]"
                           >
                             <span>Book Now</span>

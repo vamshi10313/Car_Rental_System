@@ -297,12 +297,21 @@ export const Navbar = () => {
                   Dashboard
                 </Link>
                 <Link
-                  to="/customer/cars"
+                  to="/cars"
                   className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                    isActive('/customer/cars') ? 'text-sky-400 bg-sky-500/10 border border-sky-500/30' : 'text-slate-300 hover:text-white hover:bg-slate-800/50'
+                    isActive('/cars') && !isActive('/customer/cars') ? 'text-sky-400 bg-sky-500/10 border border-sky-500/30' : 'text-slate-300 hover:text-white hover:bg-slate-800/50'
                   }`}
                 >
-                  Browse Fleet
+                  Browse Cars
+                </Link>
+                <Link
+                  to="/garages"
+                  className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                    isActive('/garages') ? 'text-sky-400 bg-sky-500/10 border border-sky-500/30' : 'text-slate-300 hover:text-white hover:bg-slate-800/50'
+                  }`}
+                >
+                  <Building2 className="w-3.5 h-3.5 text-cyan-400" />
+                  Rental Shops
                 </Link>
                 <Link
                   to="/customer/bookings"
@@ -545,11 +554,19 @@ export const Navbar = () => {
                 Dashboard
               </Link>
               <Link
-                to="/customer/cars"
+                to="/cars"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800"
               >
-                Browse Fleet
+                Browse Cars
+              </Link>
+              <Link
+                to="/garages"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800 flex items-center gap-2"
+              >
+                <Building2 className="w-4 h-4 text-cyan-400" />
+                Rental Shops
               </Link>
               <Link
                 to="/customer/bookings"

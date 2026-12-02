@@ -203,7 +203,7 @@ export const MyBookings = () => {
               <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between w-full lg:w-auto border-t lg:border-t-0 pt-4 lg:pt-0 border-slate-800 gap-3">
                 <div className="text-left lg:text-right">
                   <span className="text-xs text-slate-400 block">Total Rental Cost</span>
-                  <span className="text-xl font-extrabold text-white font-mono">${booking.totalPrice}</span>
+                  <span className="text-xl font-extrabold text-white font-mono">₹{booking.totalPrice}</span>
                   <span className="text-[10px] text-slate-400 block mt-0.5">
                     Payment: <strong className={booking.paymentStatus === 'PAID' ? 'text-emerald-400' : 'text-amber-400'}>{booking.paymentStatus}</strong>
                   </span>
@@ -288,15 +288,15 @@ export const MyBookings = () => {
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Rate:</span>
-                  <span className="text-white font-mono">${invoiceBooking.pricePerDay}/day</span>
+                  <span className="text-white font-mono">₹{invoiceBooking.pricePerDay}/day</span>
                 </div>
                 <div className="flex justify-between text-slate-400">
                   <span>Insurance:</span>
-                  <span className="text-emerald-400 font-medium">$0 (Complimentary)</span>
+                  <span className="text-emerald-400 font-medium">₹0 (Complimentary)</span>
                 </div>
                 <div className="border-t border-slate-800 pt-1.5 flex justify-between font-bold text-sm">
                   <span className="text-slate-200">Total Amount:</span>
-                  <span className="text-sky-400 font-mono">${invoiceBooking.totalPrice}</span>
+                  <span className="text-sky-400 font-mono">₹{invoiceBooking.totalPrice}</span>
                 </div>
               </div>
 

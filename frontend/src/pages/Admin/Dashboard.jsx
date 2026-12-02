@@ -197,11 +197,11 @@ export const Dashboard = () => {
           <div className="text-[10px] text-slate-400 space-y-0.5 pt-0.5 border-t border-slate-800/80">
             <div className="flex justify-between">
               <span>Gross GMV:</span>
-              <span className="text-slate-300 font-mono">${stats?.totalRevenue || '0.00'}</span>
+              <span className="text-slate-300 font-mono">₹{stats?.totalRevenue || '0.00'}</span>
             </div>
             <div className="flex justify-between">
               <span>Partner Payouts:</span>
-              <span className="text-indigo-300 font-mono">${stats?.ownerPayouts || '0.00'}</span>
+              <span className="text-indigo-300 font-mono">₹{stats?.ownerPayouts || '0.00'}</span>
             </div>
           </div>
         </div>
@@ -442,7 +442,7 @@ export const Dashboard = () => {
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       {b.fromDate} → {b.toDate} ({b.days}d)
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-bold text-white">${b.totalPrice}</td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-white">₹{b.totalPrice}</td>
                     <td className="py-3.5 px-4">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${

@@ -320,7 +320,7 @@ export function OwnerCars() {
             <span>Avg Daily Rate</span>
             <DollarSign className="w-4 h-4 text-amber-400" />
           </div>
-          <p className="text-2xl font-bold text-amber-400">${stats.avgPrice}<span className="text-xs text-slate-400">/day</span></p>
+          <p className="text-2xl font-bold text-amber-400">₹{stats.avgPrice}<span className="text-xs text-slate-400">/day</span></p>
           <span className="text-xs text-slate-500">Across active fleet</span>
         </div>
       </div>
@@ -472,7 +472,7 @@ export function OwnerCars() {
 
                 {/* Price Pill */}
                 <div className="absolute bottom-3 right-3 bg-indigo-950/90 backdrop-blur-md px-3 py-1 rounded-xl text-white font-bold text-sm border border-indigo-500/30 shadow-lg">
-                  ${car.pricePerDay}<span className="text-xs font-normal text-indigo-300">/day</span>
+                  ₹{car.pricePerDay}<span className="text-xs font-normal text-indigo-300">/day</span>
                 </div>
               </div>
 
@@ -649,10 +649,10 @@ export function OwnerCars() {
                 {/* Price Per Day */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Daily Rate ($ USD) <span className="text-rose-400">*</span>
+                    Daily Rate (₹ INR) <span className="text-rose-400">*</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
                     <input
                       type="number"
                       required

@@ -113,7 +113,7 @@ export function BookingHistory() {
               <RefreshCw className="w-4 h-4" />
             </button>
             <Link
-              to="/customer/cars"
+              to="/cars"
               className="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-lg shadow-sky-500/20"
             >
               <Car className="w-4 h-4" /> Browse Fleet
@@ -137,7 +137,7 @@ export function BookingHistory() {
 
           <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl space-y-1">
             <span className="text-xs text-slate-400 font-medium">Lifetime Spent</span>
-            <div className="text-2xl font-black text-emerald-400">${totalSpent.toLocaleString()}</div>
+            <div className="text-2xl font-black text-emerald-400">₹{totalSpent.toLocaleString()}</div>
             <p className="text-[11px] text-slate-500">Completed & paid rentals</p>
           </div>
         </div>
@@ -259,7 +259,7 @@ export function BookingHistory() {
 
                   <div className="flex flex-row md:flex-col items-center md:items-end justify-between border-t md:border-t-0 border-slate-800 pt-4 md:pt-0 gap-3 shrink-0">
                     <div className="text-left md:text-right">
-                      <span className="text-lg font-black text-white">${b.totalPrice}</span>
+                      <span className="text-lg font-black text-white">₹{b.totalPrice}</span>
                       <span className="text-[11px] text-slate-500 block">Final Billed</span>
                     </div>
 
@@ -273,7 +273,7 @@ export function BookingHistory() {
 
                       {carId && (
                         <Link
-                          to={`/customer/cars/${carId}`}
+                          to={`/cars/${carId}`}
                           className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-semibold transition-colors flex items-center gap-1"
                         >
                           <RotateCcw className="w-3.5 h-3.5" /> Book Again

@@ -37,7 +37,8 @@ public class AuthController {
     @Operation(summary = "Register a new customer account")
     public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
         AuthResponse response = authService.register(request);
-        return new ResponseEntity<>(ApiResponse.success("Account registered successfully", response), HttpStatus.CREATED);
+        return new ResponseEntity<>(ApiResponse.success("Account registered successfully", response),
+                HttpStatus.CREATED);
     }
 
     @GetMapping("/me")

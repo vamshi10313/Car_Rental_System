@@ -35,7 +35,8 @@ public class CustomerController {
     // ==========================================
     @Operation(summary = "Get customer dashboard overview, summary counts, and recommendations")
     @GetMapping("/dashboard")
-    public ResponseEntity<ApiResponse<CustomerDashboardDto>> getCustomerDashboard(@AuthenticationPrincipal UserDetails userDetails) {
+    public ResponseEntity<ApiResponse<CustomerDashboardDto>> getCustomerDashboard(
+            @AuthenticationPrincipal UserDetails userDetails) {
         CustomerDashboardDto dto = customerService.getCustomerDashboard(userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.success(dto));
     }
@@ -57,7 +58,8 @@ public class CustomerController {
             @RequestParam(name = "fromDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
             @RequestParam(name = "toDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
             @RequestParam(name = "search", required = false) String search) {
-        List<CarDto> cars = customerService.getAvailableCars(city, brand, carType, fuelType, transmission, minPrice, maxPrice, seats, fromDate, toDate, search);
+        List<CarDto> cars = customerService.getAvailableCars(city, brand, carType, fuelType, transmission, minPrice,
+                maxPrice, seats, fromDate, toDate, search);
         return ResponseEntity.ok(ApiResponse.success(cars));
     }
 
@@ -88,7 +90,8 @@ public class CustomerController {
             @AuthenticationPrincipal UserDetails userDetails,
             @Valid @RequestBody BookingRequest request) {
         BookingResponse response = customerService.createBooking(userDetails.getUsername(), request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Booking request created successfully. Waiting for garage owner review.", response));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse
+                .success("Booking request created successfully. Waiting for garage owner review.", response));
     }
 
     @Operation(summary = "Get all bookings for the authenticated customer")
@@ -125,12 +128,14 @@ public class CustomerController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable(name = "id") Long id) {
         BookingResponse response = customerService.payBooking(userDetails.getUsername(), id);
-        return ResponseEntity.ok(ApiResponse.success("Payment completed successfully. Your vehicle is confirmed.", response));
+        return ResponseEntity
+                .ok(ApiResponse.success("Payment completed successfully. Your vehicle is confirmed.", response));
     }
 
     @Operation(summary = "Get upcoming approved rentals")
     @GetMapping("/upcoming")
-    public ResponseEntity<ApiResponse<List<BookingResponse>>> getUpcomingRentals(@AuthenticationPrincipal UserDetails userDetails) {
+    public ResponseEntity<ApiResponse<List<BookingResponse>>> getUpcomingRentals(
+            @AuthenticationPrincipal UserDetails userDetails) {
         List<BookingResponse> list = customerService.getUpcomingRentals(userDetails.getUsername());
         return ResponseEntity.ok(ApiResponse.success(list));
     }

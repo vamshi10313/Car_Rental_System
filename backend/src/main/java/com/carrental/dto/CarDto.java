@@ -59,7 +59,8 @@ public class CarDto {
 
     private List<BookedRangeDto> bookedDateRanges;
 
-    public CarDto() {}
+    public CarDto() {
+    }
 
     public Long getId() {
         return id;

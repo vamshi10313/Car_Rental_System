@@ -135,7 +135,7 @@ export function OwnerAnalytics() {
                 <span>Average Booking Value</span>
                 <DollarSign className="w-4 h-4 text-emerald-400" />
               </div>
-              <p className="text-3xl font-extrabold text-white">${avgBookingValue.toFixed(0)}</p>
+              <p className="text-3xl font-extrabold text-white">₹{avgBookingValue.toFixed(0)}</p>
               <span className="text-[11px] text-slate-500 mt-5 block">Average gross customer spend</span>
             </div>
           </div>

@@ -26,12 +26,12 @@ public class CustomerService {
     private final BookingService bookingService;
 
     public CustomerService(UserRepository userRepository,
-                           CarRepository carRepository,
-                           GarageRepository garageRepository,
-                           BookingRepository bookingRepository,
-                           FavoriteRepository favoriteRepository,
-                           CarService carService,
-                           BookingService bookingService) {
+            CarRepository carRepository,
+            GarageRepository garageRepository,
+            BookingRepository bookingRepository,
+            FavoriteRepository favoriteRepository,
+            CarService carService,
+            BookingService bookingService) {
         this.userRepository = userRepository;
         this.carRepository = carRepository;
         this.garageRepository = garageRepository;
@@ -54,8 +54,10 @@ public class CustomerService {
         LocalDate today = LocalDate.now();
 
         CustomerDashboardDto dto = new CustomerDashboardDto();
-        dto.setPendingBookingsCount(bookingRepository.countByUserIdAndStatus(customer.getId(), Booking.BookingStatus.PENDING));
-        dto.setCompletedRentalsCount(bookingRepository.countByUserIdAndStatus(customer.getId(), Booking.BookingStatus.COMPLETED));
+        dto.setPendingBookingsCount(
+                bookingRepository.countByUserIdAndStatus(customer.getId(), Booking.BookingStatus.PENDING));
+        dto.setCompletedRentalsCount(
+                bookingRepository.countByUserIdAndStatus(customer.getId(), Booking.BookingStatus.COMPLETED));
         dto.setTotalSpent(bookingRepository.calculateCustomerTotalSpent(customer.getId()));
         dto.setFavoritesCount(favoriteRepository.countByUserId(customer.getId()));
 
@@ -68,7 +70,8 @@ public class CustomerService {
         // Recommended cars (from verified approved garages)
         List<Car> topCars = carRepository.findTop6ByAvailableTrueOrderByIdDesc();
         dto.setRecommendedCars(topCars.stream()
-                .filter(c -> Boolean.TRUE.equals(c.getAvailable()) && c.getGarage() != null && c.getGarage().getStatus() == Garage.GarageStatus.APPROVED)
+                .filter(c -> Boolean.TRUE.equals(c.getAvailable()) && c.getGarage() != null
+                        && c.getGarage().getStatus() == Garage.GarageStatus.APPROVED)
                 .map(carService::mapToDto)
                 .collect(Collectors.toList()));
 
@@ -86,16 +89,16 @@ public class CustomerService {
     // 2. FLEET BROWSING & ADVANCED SEARCH
     // ==========================================
     public List<CarDto> getAvailableCars(String city,
-                                         String brand,
-                                         String carType,
-                                         String fuelType,
-                                         String transmission,
-                                         BigDecimal minPrice,
-                                         BigDecimal maxPrice,
-                                         Integer seats,
-                                         LocalDate fromDate,
-                                         LocalDate toDate,
-                                         String search) {
+            String brand,
+            String carType,
+            String fuelType,
+            String transmission,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Integer seats,
+            LocalDate fromDate,
+            LocalDate toDate,
+            String search) {
         List<Car> allCars = carRepository.findAll();
 
         return allCars.stream()
@@ -105,52 +108,63 @@ public class CustomerService {
                 .filter(c -> Boolean.TRUE.equals(c.getAvailable()))
                 // City filter
                 .filter(c -> {
-                    if (city == null || city.trim().isEmpty() || city.equalsIgnoreCase("All Cities")) return true;
+                    if (city == null || city.trim().isEmpty() || city.equalsIgnoreCase("All Cities"))
+                        return true;
                     return c.getGarage().getCity() != null && c.getGarage().getCity().equalsIgnoreCase(city.trim());
                 })
                 // Brand filter
                 .filter(c -> {
-                    if (brand == null || brand.trim().isEmpty() || brand.equalsIgnoreCase("All Brands")) return true;
+                    if (brand == null || brand.trim().isEmpty() || brand.equalsIgnoreCase("All Brands"))
+                        return true;
                     return c.getBrand() != null && c.getBrand().getName().equalsIgnoreCase(brand.trim());
                 })
                 // Car type filter
                 .filter(c -> {
-                    if (carType == null || carType.trim().isEmpty() || carType.equalsIgnoreCase("ALL")) return true;
+                    if (carType == null || carType.trim().isEmpty() || carType.equalsIgnoreCase("ALL"))
+                        return true;
                     return c.getCarType() != null && c.getCarType().name().equalsIgnoreCase(carType.trim());
                 })
                 // Fuel type filter
                 .filter(c -> {
-                    if (fuelType == null || fuelType.trim().isEmpty() || fuelType.equalsIgnoreCase("ALL")) return true;
+                    if (fuelType == null || fuelType.trim().isEmpty() || fuelType.equalsIgnoreCase("ALL"))
+                        return true;
                     return c.getFuelType() != null && c.getFuelType().name().equalsIgnoreCase(fuelType.trim());
                 })
                 // Transmission filter
                 .filter(c -> {
-                    if (transmission == null || transmission.trim().isEmpty() || transmission.equalsIgnoreCase("ALL")) return true;
-                    return c.getTransmission() != null && c.getTransmission().name().equalsIgnoreCase(transmission.trim());
+                    if (transmission == null || transmission.trim().isEmpty() || transmission.equalsIgnoreCase("ALL"))
+                        return true;
+                    return c.getTransmission() != null
+                            && c.getTransmission().name().equalsIgnoreCase(transmission.trim());
                 })
                 // Min Price
                 .filter(c -> {
-                    if (minPrice == null) return true;
+                    if (minPrice == null)
+                        return true;
                     return c.getPricePerDay() != null && c.getPricePerDay().compareTo(minPrice) >= 0;
                 })
                 // Max Price
                 .filter(c -> {
-                    if (maxPrice == null) return true;
+                    if (maxPrice == null)
+                        return true;
                     return c.getPricePerDay() != null && c.getPricePerDay().compareTo(maxPrice) <= 0;
                 })
                 // Seats
                 .filter(c -> {
-                    if (seats == null) return true;
+                    if (seats == null)
+                        return true;
                     return c.getSeatingCapacity() != null && c.getSeatingCapacity() >= seats;
                 })
                 // Keyword Search
                 .filter(c -> {
-                    if (search == null || search.trim().isEmpty()) return true;
+                    if (search == null || search.trim().isEmpty())
+                        return true;
                     String s = search.toLowerCase();
                     return (c.getName() != null && c.getName().toLowerCase().contains(s)) ||
-                           (c.getBrand() != null && c.getBrand().getName().toLowerCase().contains(s)) ||
-                           (c.getDescription() != null && c.getDescription().toLowerCase().contains(s)) ||
-                           (c.getGarage() != null && c.getGarage().getName() != null && c.getGarage().getName().toLowerCase().contains(s));
+                            (c.getBrand() != null && c.getBrand().getName().toLowerCase().contains(s)) ||
+                            (c.getDescription() != null && c.getDescription().toLowerCase().contains(s)) ||
+                            (c.getGarage() != null && c.getGarage().getName() != null
+                                    && c.getGarage().getName().toLowerCase().contains(s));
                 })
                 // Date Availability Conflict Check
                 .filter(c -> {
@@ -172,7 +186,8 @@ public class CustomerService {
         // Load active booked date ranges
         List<Booking> activeBookings = bookingRepository.findActiveBookingsForCar(carId, LocalDate.now());
         List<BookedRangeDto> bookedRanges = activeBookings.stream()
-                .map(b -> new BookedRangeDto(b.getFromDate(), b.getToDate(), b.getStatus() != null ? b.getStatus().name() : "BOOKED"))
+                .map(b -> new BookedRangeDto(b.getFromDate(), b.getToDate(),
+                        b.getStatus() != null ? b.getStatus().name() : "BOOKED"))
                 .collect(Collectors.toList());
         dto.setBookedDateRanges(bookedRanges);
 
@@ -187,32 +202,41 @@ public class CustomerService {
                 .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + request.getCarId()));
 
         if (!Boolean.TRUE.equals(car.getAvailable())) {
-            return new AvailabilityCheckResponse(false, "This vehicle is currently marked as unavailable for rent.", 0, car.getPricePerDay(), BigDecimal.ZERO);
+            return new AvailabilityCheckResponse(false, "This vehicle is currently marked as unavailable for rent.", 0,
+                    car.getPricePerDay(), BigDecimal.ZERO);
         }
 
         if (car.getGarage() == null || car.getGarage().getStatus() != Garage.GarageStatus.APPROVED) {
-            return new AvailabilityCheckResponse(false, "The garage hosting this vehicle is currently pending verification.", 0, car.getPricePerDay(), BigDecimal.ZERO);
+            return new AvailabilityCheckResponse(false,
+                    "The garage hosting this vehicle is currently pending verification.", 0, car.getPricePerDay(),
+                    BigDecimal.ZERO);
         }
 
         LocalDate today = LocalDate.now();
         if (request.getFromDate().isBefore(today)) {
-            return new AvailabilityCheckResponse(false, "Pickup date cannot be in the past.", 0, car.getPricePerDay(), BigDecimal.ZERO);
+            return new AvailabilityCheckResponse(false, "Pickup date cannot be in the past.", 0, car.getPricePerDay(),
+                    BigDecimal.ZERO);
         }
 
         if (request.getToDate().isBefore(request.getFromDate())) {
-            return new AvailabilityCheckResponse(false, "Return date cannot be before pickup date.", 0, car.getPricePerDay(), BigDecimal.ZERO);
+            return new AvailabilityCheckResponse(false, "Return date cannot be before pickup date.", 0,
+                    car.getPricePerDay(), BigDecimal.ZERO);
         }
 
-        boolean hasConflict = bookingRepository.hasOverlappingBookings(car.getId(), request.getFromDate(), request.getToDate());
+        boolean hasConflict = bookingRepository.hasOverlappingBookings(car.getId(), request.getFromDate(),
+                request.getToDate());
         if (hasConflict) {
-            return new AvailabilityCheckResponse(false, "Selected vehicle has an existing reservation during these dates.", 0, car.getPricePerDay(), BigDecimal.ZERO);
+            return new AvailabilityCheckResponse(false,
+                    "Selected vehicle has an existing reservation during these dates.", 0, car.getPricePerDay(),
+                    BigDecimal.ZERO);
         }
 
         long daysBetween = ChronoUnit.DAYS.between(request.getFromDate(), request.getToDate());
         int days = (int) Math.max(1, daysBetween);
         BigDecimal total = car.getPricePerDay().multiply(BigDecimal.valueOf(days));
 
-        return new AvailabilityCheckResponse(true, "Vehicle is available for your selected dates!", days, car.getPricePerDay(), total);
+        return new AvailabilityCheckResponse(true, "Vehicle is available for your selected dates!", days,
+                car.getPricePerDay(), total);
     }
 
     // ==========================================
@@ -242,9 +266,11 @@ public class CustomerService {
             throw new BadRequestException("Return date cannot be earlier than pickup date.");
         }
 
-        boolean hasOverlap = bookingRepository.hasOverlappingBookings(car.getId(), request.getFromDate(), request.getToDate());
+        boolean hasOverlap = bookingRepository.hasOverlappingBookings(car.getId(), request.getFromDate(),
+                request.getToDate());
         if (hasOverlap) {
-            throw new BadRequestException("This vehicle already has a confirmed or pending booking overlapping with your chosen dates.");
+            throw new BadRequestException(
+                    "This vehicle already has a confirmed or pending booking overlapping with your chosen dates.");
         }
 
         long daysBetween = ChronoUnit.DAYS.between(request.getFromDate(), request.getToDate());
@@ -261,8 +287,10 @@ public class CustomerService {
         booking.setTotalPrice(authoritativeTotal);
         booking.setStatus(Booking.BookingStatus.PENDING);
         booking.setPaymentStatus(Booking.PaymentStatus.PENDING);
-        booking.setPickupLocation(request.getPickupLocation() != null ? request.getPickupLocation() : car.getGarage().getAddress());
-        booking.setReturnLocation(request.getReturnLocation() != null ? request.getReturnLocation() : car.getGarage().getAddress());
+        booking.setPickupLocation(
+                request.getPickupLocation() != null ? request.getPickupLocation() : car.getGarage().getAddress());
+        booking.setReturnLocation(
+                request.getReturnLocation() != null ? request.getReturnLocation() : car.getGarage().getAddress());
         booking.setNotes(request.getNotes());
 
         Booking saved = bookingRepository.save(booking);
@@ -275,17 +303,22 @@ public class CustomerService {
 
         return bookings.stream()
                 .filter(b -> {
-                    if (status == null) return true;
+                    if (status == null)
+                        return true;
                     return b.getStatus() == status;
                 })
                 .filter(b -> {
-                    if (search == null || search.trim().isEmpty()) return true;
+                    if (search == null || search.trim().isEmpty())
+                        return true;
                     String s = search.toLowerCase();
-                    String carName = b.getCar() != null ? (b.getCar().getBrand() != null ? b.getCar().getBrand().getName() + " " : "") + b.getCar().getName() : "";
+                    String carName = b.getCar() != null
+                            ? (b.getCar().getBrand() != null ? b.getCar().getBrand().getName() + " " : "")
+                                    + b.getCar().getName()
+                            : "";
                     String garageName = b.getGarage() != null ? b.getGarage().getName() : "";
                     return carName.toLowerCase().contains(s) ||
-                           garageName.toLowerCase().contains(s) ||
-                           String.valueOf(b.getId()).contains(s);
+                            garageName.toLowerCase().contains(s) ||
+                            String.valueOf(b.getId()).contains(s);
                 })
                 .map(bookingService::mapToResponse)
                 .collect(Collectors.toList());
@@ -313,7 +346,9 @@ public class CustomerService {
             throw new BadRequestException("You are not authorized to cancel this booking.");
         }
 
-        if (booking.getStatus() == Booking.BookingStatus.CANCELLED || booking.getStatus() == Booking.BookingStatus.COMPLETED || booking.getStatus() == Booking.BookingStatus.REJECTED) {
+        if (booking.getStatus() == Booking.BookingStatus.CANCELLED
+                || booking.getStatus() == Booking.BookingStatus.COMPLETED
+                || booking.getStatus() == Booking.BookingStatus.REJECTED) {
             throw new BadRequestException("Cannot cancel booking with current status: " + booking.getStatus());
         }
 
@@ -336,7 +371,8 @@ public class CustomerService {
             throw new BadRequestException("You are not authorized to pay for this booking.");
         }
 
-        if (booking.getStatus() == Booking.BookingStatus.CANCELLED || booking.getStatus() == Booking.BookingStatus.REJECTED) {
+        if (booking.getStatus() == Booking.BookingStatus.CANCELLED
+                || booking.getStatus() == Booking.BookingStatus.REJECTED) {
             throw new BadRequestException("Cannot make payment for a cancelled or rejected booking.");
         }
 
@@ -359,7 +395,8 @@ public class CustomerService {
 
         return history.stream()
                 .filter(b -> {
-                    if (status == null) return true;
+                    if (status == null)
+                        return true;
                     return b.getStatus() == status;
                 })
                 .map(bookingService::mapToResponse)
@@ -407,8 +444,7 @@ public class CustomerService {
                 customer.getPhone(),
                 customer.getAddress(),
                 customer.getRole(),
-                customer.getCreatedAt()
-        );
+                customer.getCreatedAt());
     }
 
     @Transactional
@@ -433,7 +469,6 @@ public class CustomerService {
                 updated.getPhone(),
                 updated.getAddress(),
                 updated.getRole(),
-                updated.getCreatedAt()
-        );
+                updated.getCreatedAt());
     }
 }

@@ -176,7 +176,7 @@ export const BookingModal = ({ car, isOpen = true, initialStartDate, initialEndD
               type="text"
               value={pickupLocation}
               onChange={(e) => setPickupLocation(e.target.value)}
-              placeholder="e.g. Airport Terminal 1 or Downtown Office"
+              placeholder="e.g. Airport Terminal 2, T3 IGI or Hotel Lobby"
               required
               className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
             />
@@ -188,7 +188,7 @@ export const BookingModal = ({ car, isOpen = true, initialStartDate, initialEndD
               type="text"
               value={returnLocation}
               onChange={(e) => setReturnLocation(e.target.value)}
-              placeholder="e.g. Airport Terminal 1 or Downtown Office"
+              placeholder="e.g. Airport Terminal 2, T3 IGI or Hotel Lobby"
               required
               className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"
             />
@@ -209,7 +209,7 @@ export const BookingModal = ({ car, isOpen = true, initialStartDate, initialEndD
           <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
             <div className="flex justify-between text-slate-400">
               <span>Rate per day:</span>
-              <span className="text-white font-mono">${car.pricePerDay}</span>
+              <span className="text-white font-mono">₹{car.pricePerDay}</span>
             </div>
             <div className="flex justify-between text-slate-400">
               <span>Rental duration:</span>
@@ -217,7 +217,7 @@ export const BookingModal = ({ car, isOpen = true, initialStartDate, initialEndD
             </div>
             <div className="border-t border-slate-800 pt-1.5 flex justify-between items-baseline font-bold">
               <span className="text-slate-200">Estimated Total:</span>
-              <span className="text-lg text-sky-400 font-extrabold font-mono">${totalPrice}</span>
+              <span className="text-lg text-sky-400 font-extrabold font-mono">₹{totalPrice}</span>
             </div>
           </div>
 

@@ -87,7 +87,7 @@ export function UpcomingRentals() {
               <RefreshCw className="w-4 h-4" />
             </button>
             <Link
-              to="/customer/cars"
+              to="/cars"
               className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-semibold shadow-lg shadow-sky-500/20 transition-all flex items-center gap-2"
             >
               <Car className="w-4 h-4" /> Book New Rental
@@ -122,7 +122,7 @@ export function UpcomingRentals() {
               You don't have any confirmed upcoming rentals scheduled right now. Plan your next weekend getaway or executive commute!
             </p>
             <Link
-              to="/customer/cars"
+              to="/cars"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition-all shadow-lg shadow-sky-500/20"
             >
               <Car className="w-4 h-4" /> Explore Available Fleet
@@ -249,7 +249,7 @@ export function UpcomingRentals() {
                     <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end justify-between border-t md:border-t-0 border-slate-800 pt-4 md:pt-0 gap-3 shrink-0">
                       <div className="text-left md:text-right">
                         <span className="text-xs text-slate-400 block">Total Rental</span>
-                        <span className="text-lg font-black text-white">${b.totalPrice}</span>
+                        <span className="text-lg font-black text-white">₹{b.totalPrice}</span>
                       </div>
 
                       <Link

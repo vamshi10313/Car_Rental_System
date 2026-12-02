@@ -12,7 +12,7 @@ export function CustomerCarDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const [car, setCar] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -104,6 +104,10 @@ export function CustomerCarDetails() {
 
   // Handle Favorite Toggle
   const handleToggleFavorite = async () => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: `/cars/${id}` } });
+      return;
+    }
     try {
       if (isFavorite) {
         await customerApi.removeFavorite(id);
@@ -189,7 +193,7 @@ export function CustomerCarDetails() {
           <h2 className="text-lg font-bold text-white">Vehicle Not Found</h2>
           <p className="text-xs text-slate-400">{error || 'The requested car is unavailable or does not exist.'}</p>
           <Link
-            to="/customer/cars"
+            to="/cars"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-semibold hover:bg-sky-400 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Fleet
@@ -206,11 +210,11 @@ export function CustomerCarDetails() {
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-2 text-xs text-slate-400">
-          <Link to="/customer/home" className="hover:text-white transition-colors">
-            Dashboard
+          <Link to={isAuthenticated ? '/customer/home' : '/'} className="hover:text-white transition-colors">
+            {isAuthenticated ? 'Dashboard' : 'Home'}
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-          <Link to="/customer/cars" className="hover:text-white transition-colors">
+          <Link to="/cars" className="hover:text-white transition-colors">
             Fleet Catalog
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
@@ -243,18 +247,20 @@ export function CustomerCarDetails() {
                   )}
                 </div>
 
-                {/* Favorite Button */}
-                <button
-                  onClick={handleToggleFavorite}
-                  className={`absolute top-4 right-4 p-3 rounded-2xl backdrop-blur-md transition-all ${
-                    isFavorite
-                      ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
-                      : 'bg-slate-900/80 text-slate-300 border border-slate-700/80 hover:text-white hover:bg-slate-800'
-                  }`}
-                  title={isFavorite ? 'Remove from wishlist' : 'Save to wishlist'}
-                >
-                  <Heart className={`w-5 h-5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
-                </button>
+                {/* Favorite Button — only for authenticated customers */}
+                {isAuthenticated && (
+                  <button
+                    onClick={handleToggleFavorite}
+                    className={`absolute top-4 right-4 p-3 rounded-2xl backdrop-blur-md transition-all ${
+                      isFavorite
+                        ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
+                        : 'bg-slate-900/80 text-slate-300 border border-slate-700/80 hover:text-white hover:bg-slate-800'
+                    }`}
+                    title={isFavorite ? 'Remove from wishlist' : 'Save to wishlist'}
+                  >
+                    <Heart className={`w-5 h-5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
+                  </button>
+                )}
 
                 {/* Bottom Overlay Title */}
                 <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
@@ -267,7 +273,7 @@ export function CustomerCarDetails() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-3xl font-black text-sky-400">${car.pricePerDay}</span>
+                    <span className="text-3xl font-black text-sky-400">₹{car.pricePerDay}</span>
                     <span className="text-xs text-slate-400 block font-medium">/ day standard rate</span>
                   </div>
                 </div>
@@ -378,6 +384,32 @@ export function CustomerCarDetails() {
                 </p>
               </div>
 
+              {/* Guest CTA or Booking Form based on auth */}
+              {!isAuthenticated ? (
+                <div className="space-y-4 text-center">
+                  <div className="p-6 rounded-2xl bg-sky-500/5 border border-sky-500/20 space-y-3">
+                    <div className="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center mx-auto">
+                      <Car className="w-6 h-6 text-sky-400" />
+                    </div>
+                    <h3 className="text-sm font-bold text-white">Ready to Rent?</h3>
+                    <p className="text-xs text-slate-400">Sign in to check real-time availability and submit your booking request instantly.</p>
+                    <Link
+                      to={`/login?redirect=/cars/${id}`}
+                      className="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-xl shadow-sky-500/25 transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
+                    >
+                      Sign In to Book
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                    <Link to="/register" className="block text-xs text-slate-400 hover:text-sky-400 transition-colors">
+                      New here? Create a free account →
+                    </Link>
+                  </div>
+                  <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
+                    <Info className="w-3.5 h-3.5" />
+                    No charge until the garage owner confirms.
+                  </p>
+                </div>
+              ) : (
               <form onSubmit={handleCreateBooking} className="space-y-4">
                 {/* Dates Selector */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -462,7 +494,7 @@ export function CustomerCarDetails() {
                   <div className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80 space-y-2.5 text-xs">
                     <div className="flex items-center justify-between text-slate-400">
                       <span>Rate per day</span>
-                      <span className="font-mono text-slate-200">${car.pricePerDay}</span>
+                      <span className="font-mono text-slate-200">₹{car.pricePerDay}</span>
                     </div>
                     <div className="flex items-center justify-between text-slate-400">
                       <span>Total Rental Duration</span>
@@ -470,11 +502,11 @@ export function CustomerCarDetails() {
                     </div>
                     <div className="flex items-center justify-between text-slate-400">
                       <span>Platform Protection & Service Fee</span>
-                      <span className="text-emerald-400 font-medium">Included ($0)</span>
+                      <span className="text-emerald-400 font-medium">Included (₹0)</span>
                     </div>
                     <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between text-sm">
                       <span className="font-bold text-white">Estimated Total</span>
-                      <span className="font-black text-lg text-sky-400">${estimatedTotal}</span>
+                      <span className="font-black text-lg text-sky-400">₹{estimatedTotal}</span>
                     </div>
                   </div>
                 )}
@@ -511,6 +543,7 @@ export function CustomerCarDetails() {
                   No immediate charge. Garage owner will review and confirm request.
                 </p>
               </form>
+              )}
             </div>
           </div>
         </div>
@@ -542,7 +575,7 @@ export function CustomerCarDetails() {
               </div>
               <div className="flex justify-between text-slate-400">
                 <span>Total Amount:</span>
-                <span className="font-bold text-sky-400">${bookingSuccessModal.totalPrice || estimatedTotal}</span>
+                <span className="font-bold text-sky-400">₹{bookingSuccessModal.totalPrice || estimatedTotal}</span>
               </div>
               <div className="flex justify-between text-slate-400">
                 <span>Current Status:</span>

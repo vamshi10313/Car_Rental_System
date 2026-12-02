@@ -436,7 +436,7 @@ export const adminApi = {
     }
   },
   updateBookingStatus: (id, status) => axiosClient.put(`/admin/bookings/${id}/status`, null, { params: { status } }),
-  
+
   // Garages
   getGarages: async (status) => {
     try {

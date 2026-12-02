@@ -182,7 +182,7 @@ export const Home = () => {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Tesla, BMW, SUV..."
+                    placeholder="Innova, Swift, Creta, SUV..."
                     className="w-full bg-transparent text-xs font-semibold text-white placeholder-slate-500 focus:outline-none"
                   />
                 </div>
@@ -200,7 +200,7 @@ export const Home = () => {
             {/* Quick Cities shortcut tags */}
             <div className="flex items-center justify-center gap-2 pt-3 flex-wrap">
               <span className="text-xs text-slate-400 font-medium">Popular hubs:</span>
-              {['Hyderabad', 'Bengaluru', 'Mumbai'].map((city) => (
+              {['Hyderabad', 'Bengaluru', 'Mumbai', 'Delhi', 'Chennai', 'Pune'].map((city) => (
                 <button
                   key={city}
                   type="button"

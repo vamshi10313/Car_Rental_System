@@ -175,7 +175,7 @@ export const CarDetails = () => {
               </div>
 
               <div className="text-right">
-                <span className="text-3xl sm:text-4xl font-extrabold text-white">${car.pricePerDay}</span>
+                <span className="text-3xl sm:text-4xl font-extrabold text-white">₹{car.pricePerDay}</span>
                 <span className="text-xs text-slate-400 block">/ day</span>
               </div>
             </div>
@@ -401,16 +401,16 @@ export const CarDetails = () => {
                 {/* Price Breakdown */}
                 <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
                   <div className="flex justify-between text-slate-400">
-                    <span>${car.pricePerDay} × {days} Day(s)</span>
-                    <span className="text-white font-mono">${(days * car.pricePerDay).toFixed(2)}</span>
+                    <span>₹{car.pricePerDay} × {days} Day(s)</span>
+                    <span className="text-white font-mono">₹{(days * car.pricePerDay).toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between text-slate-400">
                     <span>Insurance & Roadside</span>
-                    <span className="text-emerald-400 font-medium">Included ($0)</span>
+                    <span className="text-emerald-400 font-medium">Included (₹0)</span>
                   </div>
                   <div className="border-t border-slate-800 pt-2 flex justify-between items-baseline">
                     <span className="font-bold text-white">Estimated Total:</span>
-                    <span className="text-xl font-extrabold text-sky-400 font-mono">${totalCost}</span>
+                    <span className="text-xl font-extrabold text-sky-400 font-mono">₹{totalCost}</span>
                   </div>
                 </div>
 

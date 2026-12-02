@@ -741,7 +741,7 @@ export const AdminAnalytics = () => {
 
           <div className="text-right">
             <span className="text-[11px] text-slate-400 uppercase font-semibold">Simulated GMV</span>
-            <p className="text-2xl font-black text-cyan-300 font-mono">${targetGmv.toLocaleString()}</p>
+            <p className="text-2xl font-black text-cyan-300 font-mono">₹{targetGmv.toLocaleString()}</p>
           </div>
         </div>
 
@@ -757,10 +757,10 @@ export const AdminAnalytics = () => {
             className="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-emerald-500 border border-slate-800"
           />
           <div className="flex justify-between text-[10px] text-slate-500 font-mono font-semibold">
-            <span>$10,000 / mo</span>
-            <span>$100,000 / mo</span>
-            <span>$250,000 / mo</span>
-            <span>$500,000 / mo</span>
+            <span>₹10,000 / mo</span>
+            <span>₹100,000 / mo</span>
+            <span>₹250,000 / mo</span>
+            <span>₹500,000 / mo</span>
           </div>
         </div>
 

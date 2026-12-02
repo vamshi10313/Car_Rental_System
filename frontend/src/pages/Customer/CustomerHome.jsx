@@ -64,7 +64,7 @@ export function CustomerHome() {
     if (searchCity && searchCity !== 'All Cities') params.append('city', searchCity);
     if (fromDate) params.append('fromDate', fromDate);
     if (toDate) params.append('toDate', toDate);
-    navigate(`/customer/cars?${params.toString()}`);
+    navigate(`/cars?${params.toString()}`);
   };
 
   const handleToggleFavorite = async (carId, e) => {
@@ -288,7 +288,7 @@ export function CustomerHome() {
 
                 <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-300">
                   <span>{b.fromDate} → {b.toDate} ({b.days}d)</span>
-                  <span className="font-bold text-emerald-400">${b.totalPrice}</span>
+                  <span className="font-bold text-emerald-400">₹{b.totalPrice}</span>
                 </div>
 
                 <div className="pt-1">
@@ -313,7 +313,7 @@ export function CustomerHome() {
             <p className="text-xs text-slate-400">Available luxury and economy rides from top verified shops</p>
           </div>
           <Link
-            to="/customer/cars"
+            to="/cars"
             className="text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1"
           >
             <span>Explore Full Catalog</span>
@@ -377,7 +377,7 @@ export function CustomerHome() {
                   </div>
 
                   <Link
-                    to={`/customer/cars/${car.id}`}
+                    to={`/cars/${car.id}`}
                     className="w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs rounded-xl text-center block shadow-md shadow-sky-500/20 transition"
                   >
                     Select Dates & Book

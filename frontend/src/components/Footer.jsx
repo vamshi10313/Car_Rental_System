@@ -50,22 +50,22 @@ export const Footer = () => {
             <div className="space-y-2.5 text-xs">
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-sky-400" />
-                <span>+1 (800) 555-ELITE</span>
+                <span>+91 1800-XXX-DRIVE</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-sky-400" />
-                <span>support@driveelite.com</span>
+                <span>support@driveelite.in</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-sky-400" />
-                <span>100 Tech Blvd, Silicon Valley, CA</span>
+                <span>Cyber Towers, Hitech City, Hyderabad, Telangana</span>
               </div>
             </div>
           </div>
         </div>
 
         <div className="mt-12 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
-          <p>© 2026 DriveElite Car Rental System. All rights reserved.</p>
+          <p>© 2026 DriveElite Car Rental System. All rights reserved. GST: 36XXXXX0000X1ZX</p>
           <div className="flex items-center gap-4 mt-4 sm:mt-0">
             <span className="hover:text-slate-400 cursor-pointer">Privacy Policy</span>
             <span className="hover:text-slate-400 cursor-pointer">Terms of Service</span>

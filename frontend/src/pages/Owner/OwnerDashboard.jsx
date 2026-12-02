@@ -219,7 +219,7 @@ export const OwnerDashboard = () => {
             </span>
           </div>
           <p className="text-2xl font-extrabold text-emerald-400 font-mono">
-            ${revenue?.netEarnings || stats?.netEarnings || '0.00'}
+            ₹{revenue?.netEarnings || stats?.netEarnings || '0.00'}
           </p>
           <p className="text-[11px] text-slate-400">After 15% platform fee</p>
         </div>
@@ -234,7 +234,7 @@ export const OwnerDashboard = () => {
           <div>
             <h4 className="text-sm font-bold text-white">DriveElite Direct Partner Settlement (85%)</h4>
             <p className="text-xs text-slate-400">
-              Gross GMV: <strong className="text-white">${revenue?.totalRevenue || stats?.grossRevenue || '0.00'}</strong> • Platform Fee (15%): <strong className="text-rose-400">-${revenue?.platformFee || '0.00'}</strong>
+              Gross GMV: <strong className="text-white">₹{revenue?.totalRevenue || stats?.grossRevenue || '0.00'}</strong> • Platform Fee (15%): <strong className="text-rose-400">₹-{revenue?.platformFee || '0.00'}</strong>
             </p>
           </div>
         </div>
@@ -295,7 +295,7 @@ export const OwnerDashboard = () => {
                   <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-800">
                     <div className="text-left sm:text-right">
                       <span className="text-xs font-bold text-emerald-400 font-mono block">
-                        +${(Number(b.totalPrice || 0) * 0.85).toFixed(2)}
+                        +₹{(Number(b.totalPrice || 0) * 0.85).toFixed(2)}
                       </span>
                       <span className={`text-[10px] font-bold uppercase px-2 py-0.2 rounded-full border ${
                         b.status === 'APPROVED'
@@ -366,7 +366,7 @@ export const OwnerDashboard = () => {
                   />
                   <div>
                     <h4 className="text-xs font-bold text-white truncate max-w-[130px]">{car.name}</h4>
-                    <p className="text-[11px] text-slate-400 font-mono">${car.pricePerDay} / day</p>
+                    <p className="text-[11px] text-slate-400 font-mono">₹{car.pricePerDay} / day</p>
                   </div>
                 </div>
 

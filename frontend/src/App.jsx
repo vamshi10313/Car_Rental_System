@@ -9,8 +9,8 @@ import { authApi } from './api';
 
 // Public & Customer Pages
 import { Home } from './pages/Home';
-import { CarCatalog } from './pages/CarCatalog';
-import { CarDetails } from './pages/CarDetails';
+import { AvailableCars } from './pages/Customer/AvailableCars';
+import { CustomerCarDetails } from './pages/Customer/CustomerCarDetails';
 import { GaragesList } from './pages/GaragesList';
 import { GarageDetails } from './pages/GarageDetails';
 import { Login } from './pages/Login';
@@ -18,8 +18,6 @@ import { Register } from './pages/Register';
 
 // Customer Portal Pages
 import { CustomerHome } from './pages/Customer/CustomerHome';
-import { AvailableCars } from './pages/Customer/AvailableCars';
-import { CustomerCarDetails } from './pages/Customer/CustomerCarDetails';
 import { CustomerBookings } from './pages/Customer/CustomerBookings';
 import { BookingDetails } from './pages/Customer/BookingDetails';
 import { UpcomingRentals } from './pages/Customer/UpcomingRentals';
@@ -72,8 +70,8 @@ export default function App() {
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Home />} />
-              <Route path="/cars" element={<CarCatalog />} />
-              <Route path="/cars/:id" element={<CarDetails />} />
+              <Route path="/cars" element={<AvailableCars />} />
+              <Route path="/cars/:id" element={<CustomerCarDetails />} />
               <Route path="/garages" element={<GaragesList />} />
               <Route path="/garages/:id" element={<GarageDetails />} />
               <Route path="/login" element={<Login />} />
@@ -94,19 +92,11 @@ export default function App() {
               />
               <Route
                 path="/customer/cars"
-                element={
-                  <ProtectedRoute requireCustomer={true}>
-                    <AvailableCars />
-                  </ProtectedRoute>
-                }
+                element={<Navigate to="/cars" replace />}
               />
               <Route
                 path="/customer/cars/:id"
-                element={
-                  <ProtectedRoute requireCustomer={true}>
-                    <CustomerCarDetails />
-                  </ProtectedRoute>
-                }
+                element={<CustomerCarDetails />}
               />
               <Route
                 path="/customer/bookings"

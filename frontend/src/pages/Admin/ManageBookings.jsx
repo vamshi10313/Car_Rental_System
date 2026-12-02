@@ -149,13 +149,13 @@ export const ManageBookings = () => {
                       <p className="text-[10px] text-slate-400">{b.days} Day(s) • Pick: {b.pickupLocation || 'Main Hub'}</p>
                     </td>
                     <td className="py-3.5 px-4">
-                      <p className="font-mono font-extrabold text-white text-sm">${b.totalPrice}</p>
+                      <p className="font-mono font-extrabold text-white text-sm">₹{b.totalPrice}</p>
                       <div className="text-[10px] text-slate-400 space-y-0.5">
                         <p>
-                          Fee (15%): <span className="text-emerald-400 font-mono font-semibold">${(Number(b.totalPrice || 0) * 0.15).toFixed(2)}</span>
+                          Fee (15%): <span className="text-emerald-400 font-mono font-semibold">₹{(Number(b.totalPrice || 0) * 0.15).toFixed(2)}</span>
                         </p>
                         <p>
-                          Payout (85%): <span className="text-indigo-300 font-mono font-semibold">${(Number(b.totalPrice || 0) * 0.85).toFixed(2)}</span>
+                          Payout (85%): <span className="text-indigo-300 font-mono font-semibold">₹{(Number(b.totalPrice || 0) * 0.85).toFixed(2)}</span>
                         </p>
                       </div>
                     </td>

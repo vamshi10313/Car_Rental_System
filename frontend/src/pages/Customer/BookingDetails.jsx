@@ -298,7 +298,7 @@ export function BookingDetails() {
                   <p className="text-xs text-slate-400">
                     {car.transmission} • {car.fuelType} • {car.seatingCapacity || 5} Seats
                   </p>
-                  <p className="text-xs font-bold text-sky-400">${car.pricePerDay || (booking.totalPrice / durationDays)} / day</p>
+                  <p className="text-xs font-bold text-sky-400">₹{car.pricePerDay || (booking.totalPrice / durationDays)} / day</p>
                 </div>
               </div>
 
@@ -385,15 +385,15 @@ export function BookingDetails() {
             <div className="space-y-2 text-xs">
               <div className="flex justify-between text-slate-400">
                 <span>Base Rate (${booking.car?.pricePerDay || (booking.totalPrice / durationDays)} × {durationDays} days)</span>
-                <span className="font-mono text-slate-200">${booking.totalPrice}</span>
+                <span className="font-mono text-slate-200">₹{booking.totalPrice}</span>
               </div>
               <div className="flex justify-between text-slate-400">
                 <span>Comprehensive Insurance Protection</span>
-                <span className="text-emerald-400 font-medium">Included ($0)</span>
+                <span className="text-emerald-400 font-medium">Included (₹0)</span>
               </div>
               <div className="flex justify-between text-slate-400">
                 <span>24/7 Roadside Assistance & Breakdown Support</span>
-                <span className="text-emerald-400 font-medium">Included ($0)</span>
+                <span className="text-emerald-400 font-medium">Included (₹0)</span>
               </div>
               <div className="flex justify-between text-slate-400">
                 <span>Applicable GST / Local Service Taxes</span>
@@ -401,7 +401,7 @@ export function BookingDetails() {
               </div>
               <div className="pt-3 border-t border-slate-800 flex justify-between text-sm">
                 <span className="font-extrabold text-white">Total Amount</span>
-                <span className="font-black text-xl text-sky-400">${booking.totalPrice}</span>
+                <span className="font-black text-xl text-sky-400">₹{booking.totalPrice}</span>
               </div>
             </div>
           </div>
@@ -420,7 +420,7 @@ export function BookingDetails() {
                   onClick={() => setShowPayModal(true)}
                   className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5"
                 >
-                  <CreditCard className="w-4 h-4" /> Pay ${booking.totalPrice} Now
+                  <CreditCard className="w-4 h-4" /> Pay ₹{booking.totalPrice} Now
                 </button>
               )}
 
@@ -436,7 +436,7 @@ export function BookingDetails() {
 
               {car.id && (
                 <Link
-                  to={`/customer/cars/${car.id}`}
+                  to={`/cars/${car.id}`}
                   className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300 text-xs font-semibold text-center transition-colors"
                 >
                   View Vehicle Catalog
@@ -511,7 +511,7 @@ export function BookingDetails() {
               </div>
               <div className="flex justify-between text-slate-400 pt-2 border-t border-slate-800/80">
                 <span className="font-bold text-white">Total Charge:</span>
-                <span className="font-black text-lg text-emerald-400">${booking.totalPrice}</span>
+                <span className="font-black text-lg text-emerald-400">₹{booking.totalPrice}</span>
               </div>
             </div>
 
@@ -564,7 +564,7 @@ export function BookingDetails() {
                 ) : (
                   <>
                     <ShieldCheck className="w-4 h-4" />
-                    <span>Pay ${booking.totalPrice} & Confirm</span>
+                    <span>Pay ₹{booking.totalPrice} & Confirm</span>
                   </>
                 )}
               </button>

@@ -349,7 +349,7 @@ export function OwnerCalendar() {
                 </div>
                 <div className="text-right">
                   <span className="text-[10px] text-slate-500 font-semibold block uppercase">Total Amount</span>
-                  <span className="text-sm font-bold text-emerald-400">${selectedEvent.totalAmount || 0}</span>
+                  <span className="text-sm font-bold text-emerald-400">₹{selectedEvent.totalAmount || 0}</span>
                 </div>
               </div>
             </div>

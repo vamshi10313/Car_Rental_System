@@ -156,7 +156,7 @@ export function CustomerBookings() {
               <RefreshCw className="w-4 h-4" />
             </button>
             <Link
-              to="/customer/cars"
+              to="/cars"
               className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-semibold shadow-lg shadow-sky-500/20 transition-all flex items-center gap-2"
             >
               <Car className="w-4 h-4" /> Book Another Car
@@ -231,7 +231,7 @@ export function CustomerBookings() {
                 : 'You have not made any bookings in this category yet. Find your next ride from our premium fleet!'}
             </p>
             <Link
-              to="/customer/cars"
+              to="/cars"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition-all shadow-lg shadow-sky-500/20"
             >
               <Car className="w-4 h-4" /> Browse Fleet Catalog
@@ -318,7 +318,7 @@ export function CustomerBookings() {
                   {/* Right: Pricing & Actions */}
                   <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between border-t lg:border-t-0 border-slate-800 pt-4 lg:pt-0 gap-4 shrink-0">
                     <div className="text-left lg:text-right">
-                      <span className="text-xl font-black text-white">${b.totalPrice}</span>
+                      <span className="text-xl font-black text-white">₹{b.totalPrice}</span>
                       <span className="text-[11px] text-slate-400 block">Total Rental Fee</span>
                     </div>
 
@@ -426,7 +426,7 @@ export function CustomerBookings() {
               </div>
               <div className="flex justify-between text-slate-400 pt-2 border-t border-slate-800/80">
                 <span className="font-bold text-white">Amount Due:</span>
-                <span className="font-black text-base text-emerald-400">${paymentModalBooking.totalPrice}</span>
+                <span className="font-black text-base text-emerald-400">₹{paymentModalBooking.totalPrice}</span>
               </div>
             </div>
 
@@ -479,7 +479,7 @@ export function CustomerBookings() {
                 ) : (
                   <>
                     <ShieldCheck className="w-4 h-4" />
-                    <span>Pay ${paymentModalBooking.totalPrice} & Confirm</span>
+                    <span>Pay ₹{paymentModalBooking.totalPrice} & Confirm</span>
                   </>
                 )}
               </button>

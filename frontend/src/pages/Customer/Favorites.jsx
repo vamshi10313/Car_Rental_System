@@ -72,7 +72,7 @@ export function Favorites() {
               <RefreshCw className="w-4 h-4" />
             </button>
             <Link
-              to="/customer/cars"
+              to="/cars"
               className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-xs font-semibold shadow-lg shadow-sky-500/20 transition-all flex items-center gap-2"
             >
               <Car className="w-4 h-4" /> Discover More Cars
@@ -108,7 +108,7 @@ export function Favorites() {
               Save your favorite luxury and sports cars to this list by clicking the heart icon while browsing our fleet.
             </p>
             <Link
-              to="/customer/cars"
+              to="/cars"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition-all shadow-lg shadow-sky-500/20"
             >
               <Car className="w-4 h-4" /> Browse Fleet Catalog
@@ -197,12 +197,12 @@ export function Favorites() {
                     {/* Price & Book CTA */}
                     <div className="flex items-center justify-between pt-1">
                       <div>
-                        <span className="text-xl font-extrabold text-white">${car.pricePerDay}</span>
+                        <span className="text-xl font-extrabold text-white">₹{car.pricePerDay}</span>
                         <span className="text-xs text-slate-400 ml-1">/ day</span>
                       </div>
 
                       <Link
-                        to={`/customer/cars/${carId}`}
+                        to={`/cars/${carId}`}
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-lg shadow-sky-500/20 transition-all hover:scale-[1.02]"
                       >
                         <span>Book Car</span>

@@ -27,9 +27,9 @@ public class CarService {
     private final BookingRepository bookingRepository;
 
     public CarService(CarRepository carRepository,
-                      BrandRepository brandRepository,
-                      GarageRepository garageRepository,
-                      BookingRepository bookingRepository) {
+            BrandRepository brandRepository,
+            GarageRepository garageRepository,
+            BookingRepository bookingRepository) {
         this.carRepository = carRepository;
         this.brandRepository = brandRepository;
         this.garageRepository = garageRepository;
@@ -37,14 +37,13 @@ public class CarService {
     }
 
     public List<CarDto> getAllCars(String city, Long garageId, Long brandId,
-                                   Car.Transmission transmission, Car.FuelType fuelType,
-                                   Car.CarType carType, BigDecimal minPrice,
-                                   BigDecimal maxPrice, String search, Boolean availableOnly,
-                                   LocalDate startDate, LocalDate endDate) {
+            Car.Transmission transmission, Car.FuelType fuelType,
+            Car.CarType carType, BigDecimal minPrice,
+            BigDecimal maxPrice, String search, Boolean availableOnly,
+            LocalDate startDate, LocalDate endDate) {
         List<Car> cars = carRepository.filterCarsWithLocationAndDates(
                 city, garageId, brandId, transmission, fuelType, carType,
-                minPrice, maxPrice, search, availableOnly, startDate, endDate
-        );
+                minPrice, maxPrice, search, availableOnly, startDate, endDate);
         return cars.stream().map(c -> mapToDto(c, startDate, endDate)).collect(Collectors.toList());
     }
 
@@ -156,7 +155,8 @@ public class CarService {
         dto.setIsUnderMaintenance(!staticAvailable);
 
         LocalDate today = LocalDate.now();
-        boolean bookedToday = car.getId() != null && bookingRepository.hasOverlappingBookings(car.getId(), today, today);
+        boolean bookedToday = car.getId() != null
+                && bookingRepository.hasOverlappingBookings(car.getId(), today, today);
         dto.setIsCurrentlyBooked(bookedToday);
 
         boolean hasOverlap;

@@ -89,7 +89,7 @@ export const CarCard = ({ car, onQuickBook }) => {
         {/* Price & Action */}
         <div className="flex items-center justify-between pt-1">
           <div>
-            <span className="text-2xl font-extrabold text-white">${car.pricePerDay}</span>
+            <span className="text-2xl font-extrabold text-white">₹{car.pricePerDay}</span>
             <span className="text-xs text-slate-400 ml-1">/ day</span>
           </div>
 
