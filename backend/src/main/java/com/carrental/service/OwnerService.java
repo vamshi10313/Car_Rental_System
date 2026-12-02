@@ -344,6 +344,9 @@ public class OwnerService {
         }
 
         booking.setStatus(status);
+        if (status == Booking.BookingStatus.COMPLETED && booking.getPaymentStatus() == Booking.PaymentStatus.PENDING) {
+            booking.setPaymentStatus(Booking.PaymentStatus.PAID);
+        }
         Booking updated = bookingRepository.save(booking);
         return bookingService.mapToResponse(updated);
     }
@@ -454,6 +457,7 @@ public class OwnerService {
         carSummaries.sort((a, b) -> b.getGrossRevenue().compareTo(a.getGrossRevenue()));
 
         // Monthly trends for the last 6 months
+        List<Booking> allOwnerBookings = bookingRepository.findByGarageOwnerIdOrderByCreatedAtDesc(owner.getId());
         List<OwnerRevenueDto.MonthlyRevenueTrend> trends = new ArrayList<>();
         for (int i = 5; i >= 0; i--) {
             LocalDate target = now.minusMonths(i);
@@ -462,9 +466,12 @@ public class OwnerService {
             BigDecimal mGross = bookingRepository.calculateOwnerRevenueInPeriod(owner.getId(), mStart, mEnd);
             mGross = mGross != null ? mGross : BigDecimal.ZERO;
             BigDecimal mNet = mGross.multiply(BigDecimal.valueOf(0.85)).setScale(2, RoundingMode.HALF_UP);
+            long mCount = allOwnerBookings.stream()
+                    .filter(b -> b.getFromDate() != null && !b.getFromDate().isBefore(mStart) && !b.getFromDate().isAfter(mEnd))
+                    .count();
 
             String monthLabel = target.getMonth().name().substring(0, 3) + " " + target.getYear();
-            trends.add(new OwnerRevenueDto.MonthlyRevenueTrend(monthLabel, mGross, mNet, 0));
+            trends.add(new OwnerRevenueDto.MonthlyRevenueTrend(monthLabel, mGross, mNet, mCount));
         }
 
         OwnerRevenueDto dto = new OwnerRevenueDto();

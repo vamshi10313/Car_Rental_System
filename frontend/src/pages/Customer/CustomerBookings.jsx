@@ -24,10 +24,18 @@ export function CustomerBookings() {
     setLoading(true);
     setError(null);
     try {
-      const params = status && status !== 'ALL' ? { status } : {};
+      const shouldFilterClient = !status || status === 'ALL' || status === 'CANCELLED_REJECTED';
+      const params = shouldFilterClient ? {} : { status };
       const res = await customerApi.getMyBookings(params);
       const list = Array.isArray(res) ? res : (res?.data || []);
-      setBookings(list);
+      if (status === 'CANCELLED_REJECTED') {
+        setBookings(list.filter((b) => {
+          const s = (b.status || '').toUpperCase();
+          return s === 'CANCELLED' || s === 'REJECTED';
+        }));
+      } else {
+        setBookings(list);
+      }
     } catch (err) {
       console.error('Failed to load bookings:', err);
       setError(err.message || 'Failed to load bookings.');
@@ -125,8 +133,8 @@ export function CustomerBookings() {
 
   const getDaysCount = (start, end) => {
     if (!start || !end) return 1;
-    const diff = Math.abs(new Date(end) - new Date(start));
-    return Math.ceil(diff / (1000 * 60 * 60 * 24)) + 1;
+    const diff = Math.round((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24));
+    return Math.max(1, diff);
   };
 
   return (
@@ -173,7 +181,7 @@ export function CustomerBookings() {
               { id: 'PENDING', label: 'Pending Review' },
               { id: 'APPROVED', label: 'Approved & Active' },
               { id: 'COMPLETED', label: 'Completed' },
-              { id: 'CANCELLED', label: 'Cancelled / Rejected' }
+              { id: 'CANCELLED_REJECTED', label: 'Cancelled / Rejected' }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -261,7 +269,7 @@ export function CustomerBookings() {
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 flex-1">
                     <div className="relative w-full sm:w-36 h-28 rounded-2xl overflow-hidden bg-slate-950 shrink-0 border border-slate-800">
                       <img
-                        src={car.imageUrl || 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80'}
+                        src={b.carImageUrl || car.imageUrl || 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80'}
                         alt={car.name || b.carName}
                         className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                       />

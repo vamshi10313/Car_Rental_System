@@ -7,7 +7,7 @@ import { customerApi } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 
 export function CustomerProfile() {
-  const { user, login } = useAuth();
+  const { user, updateUser } = useAuth();
 
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -55,6 +55,9 @@ export function CustomerProfile() {
       });
       const updated = res?.data !== undefined ? res.data : res;
       setProfile(updated);
+      if (updated) {
+        updateUser({ name: updated.name, phone: updated.phone, address: updated.address });
+      }
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err) {

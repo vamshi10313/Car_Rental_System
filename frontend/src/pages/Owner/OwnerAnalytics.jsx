@@ -30,15 +30,19 @@ export function OwnerAnalytics() {
     fetchAnalytics();
   }, []);
 
-  const utilizationRate = analytics?.utilizationRate || analytics?.fleetUtilizationRate || 0;
-  const approvalRate = analytics?.approvalRate || 100;
-  const completionRate = analytics?.completionRate || 100;
-  const avgBookingValue = analytics?.avgBookingValue || (analytics?.totalTrips && analytics?.grossRevenue ? analytics.grossRevenue / analytics.totalTrips : 0);
-  const totalBookings = analytics?.totalBookings || analytics?.totalTrips || 0;
-  const pendingBookings = analytics?.pendingBookings || 0;
-  const approvedBookings = analytics?.approvedBookings || analytics?.confirmedRentals || 0;
-  const completedBookings = analytics?.completedBookings || analytics?.completedRentals || 0;
-  const cancelledBookings = analytics?.cancelledBookings || 0;
+  const utilizationRate = Number(analytics?.utilizationRate ?? analytics?.fleetUtilizationRate ?? 0);
+  const approvalRate = Number(analytics?.approvalRate ?? 0);
+  const completionRate = Number(analytics?.completionRate ?? 0);
+  const avgBookingValue = Number(
+    analytics?.averageBookingValue ??
+    analytics?.avgBookingValue ??
+    (analytics?.totalTrips && analytics?.grossRevenue ? analytics.grossRevenue / analytics.totalTrips : 0)
+  );
+  const totalBookings = Number(analytics?.totalBookings ?? analytics?.totalTrips ?? 0);
+  const pendingBookings = Number(analytics?.pendingBookings ?? 0);
+  const approvedBookings = Number(analytics?.approvedBookings ?? analytics?.confirmedRentals ?? 0);
+  const completedBookings = Number(analytics?.completedBookings ?? analytics?.completedRentals ?? 0);
+  const cancelledBookings = Number(analytics?.cancelledBookings ?? 0) + Number(analytics?.rejectedBookings ?? 0);
 
   return (
     <div className="space-y-6">
@@ -150,7 +154,9 @@ export function OwnerAnalytics() {
               <div className="flex-1">
                 <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Most Popular Vehicle</span>
                 <h3 className="text-xl font-bold text-white mt-1">
-                  {analytics?.mostRentedCarName || 'Not enough data yet'}
+                  {analytics?.mostRentedCar && analytics.mostRentedCar !== 'None'
+                    ? analytics.mostRentedCar
+                    : (analytics?.mostRentedCarName || 'Not enough data yet')}
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">Highest rental request frequency across your fleet</p>
               </div>
@@ -164,7 +170,9 @@ export function OwnerAnalytics() {
               <div className="flex-1">
                 <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Top Revenue Generator</span>
                 <h3 className="text-xl font-bold text-white mt-1">
-                  {analytics?.highestRevenueCarName || 'Not enough data yet'}
+                  {analytics?.highestRevenueCar && analytics.highestRevenueCar !== 'None'
+                    ? analytics.highestRevenueCar
+                    : (analytics?.highestRevenueCarName || 'Not enough data yet')}
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">Greatest cumulative revenue producer in your garage</p>
               </div>

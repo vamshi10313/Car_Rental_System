@@ -19,7 +19,8 @@ export const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || '/';
+  const redirectParam = new URLSearchParams(location.search).get('redirect');
+  const from = redirectParam || location.state?.from?.pathname || location.state?.from || '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();

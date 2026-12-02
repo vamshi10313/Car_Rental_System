@@ -192,7 +192,7 @@ export const Dashboard = () => {
             </span>
           </div>
           <p className="text-2xl font-extrabold text-emerald-400 font-mono">
-            ${stats?.platformCommission || '0.00'}
+            ₹{stats?.platformCommission || '0.00'}
           </p>
           <div className="text-[10px] text-slate-400 space-y-0.5 pt-0.5 border-t border-slate-800/80">
             <div className="flex justify-between">

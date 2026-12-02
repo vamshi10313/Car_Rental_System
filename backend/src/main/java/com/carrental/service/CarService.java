@@ -72,10 +72,27 @@ public class CarService {
                 .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + id));
     }
 
+    private Brand resolveBrand(CarDto dto) {
+        if (dto.getBrandId() != null) {
+            return brandRepository.findById(dto.getBrandId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Brand not found with id: " + dto.getBrandId()));
+        }
+        if (dto.getBrandName() != null && !dto.getBrandName().trim().isEmpty()) {
+            String trimmed = dto.getBrandName().trim();
+            return brandRepository.findByNameIgnoreCase(trimmed)
+                    .orElseGet(() -> {
+                        Brand newBrand = new Brand();
+                        newBrand.setName(trimmed);
+                        newBrand.setCountry("International");
+                        return brandRepository.save(newBrand);
+                    });
+        }
+        throw new com.carrental.exception.BadRequestException("Brand ID or brand name is required");
+    }
+
     @Transactional
     public CarDto createCar(CarDto dto) {
-        Brand brand = brandRepository.findById(dto.getBrandId())
-                .orElseThrow(() -> new ResourceNotFoundException("Brand not found with id: " + dto.getBrandId()));
+        Brand brand = resolveBrand(dto);
 
         Car car = new Car();
         mapDtoToEntity(dto, car, brand);
@@ -93,8 +110,7 @@ public class CarService {
         Car car = carRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + id));
 
-        Brand brand = brandRepository.findById(dto.getBrandId())
-                .orElseThrow(() -> new ResourceNotFoundException("Brand not found with id: " + dto.getBrandId()));
+        Brand brand = resolveBrand(dto);
 
         mapDtoToEntity(dto, car, brand);
         if (dto.getGarageId() != null) {

@@ -121,18 +121,19 @@ export function CustomerCarDetails() {
     }
   };
 
-  // Calculate Duration and Price
+  // Calculate Duration and Price (matches backend ChronoUnit.DAYS.between with minimum 1 day)
   const calculateDuration = () => {
     if (!fromDate || !toDate) return 0;
     const start = new Date(fromDate);
     const end = new Date(toDate);
-    const diffTime = Math.abs(end - start);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-    return diffDays > 0 ? diffDays : 1;
+    const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+    return Math.max(1, diffDays);
   };
 
-  const days = calculateDuration();
-  const estimatedTotal = car ? (days * (car.pricePerDay || 0)) : 0;
+  const days = availabilityResult?.days || calculateDuration();
+  const estimatedTotal = availabilityResult?.totalAmount > 0
+    ? availabilityResult.totalAmount
+    : (car ? (days * (car.pricePerDay || 0)) : 0);
 
   // Handle Booking Creation
   const handleCreateBooking = async (e) => {

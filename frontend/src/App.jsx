@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -24,7 +24,6 @@ import { UpcomingRentals } from './pages/Customer/UpcomingRentals';
 import { BookingHistory } from './pages/Customer/BookingHistory';
 import { Favorites } from './pages/Customer/Favorites';
 import { CustomerProfile } from './pages/Customer/CustomerProfile';
-import { MyBookings } from './pages/Customer/MyBookings';
 
 // Owner Portal Pages
 import { OwnerLayout } from './components/owner/OwnerLayout';
@@ -47,27 +46,16 @@ import { ManageUsers } from './pages/Admin/ManageUsers';
 import { AdminAnalytics } from './pages/Admin/AdminAnalytics';
 import { AdminProfile } from './pages/Admin/AdminProfile';
 
-export default function App() {
-  useEffect(() => {
-    // Initial pre-warm ping to wake up cloud backend immediately on site load
-    authApi.ping().catch(() => {});
-
-    // Periodic keep-alive ping every 7 minutes while user is on site
-    const interval = setInterval(() => {
-      authApi.ping().catch(() => {});
-    }, 7 * 60 * 1000);
-
-    return () => clearInterval(interval);
-  }, []);
+function AppShell() {
+  const location = useLocation();
+  const isOwnerPortal = location.pathname.startsWith('/owner');
 
   return (
-    <AuthProvider>
-      <Router>
-        <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 selection:bg-sky-500 selection:text-white">
-          <ServerStatusBanner />
-          <Navbar />
-          <main className="flex-1">
-            <Routes>
+    <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 selection:bg-sky-500 selection:text-white">
+      <ServerStatusBanner />
+      {!isOwnerPortal && <Navbar />}
+      <main className="flex-1">
+        <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Home />} />
               <Route path="/cars" element={<AvailableCars />} />
@@ -249,8 +237,28 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
-          <Footer />
-        </div>
+      {!isOwnerPortal && <Footer />}
+    </div>
+  );
+}
+
+export default function App() {
+  useEffect(() => {
+    // Initial pre-warm ping to wake up cloud backend immediately on site load
+    authApi.ping().catch(() => {});
+
+    // Periodic keep-alive ping every 7 minutes while user is on site
+    const interval = setInterval(() => {
+      authApi.ping().catch(() => {});
+    }, 7 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <AuthProvider>
+      <Router>
+        <AppShell />
       </Router>
     </AuthProvider>
   );

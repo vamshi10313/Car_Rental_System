@@ -35,7 +35,27 @@ export function OwnerCalendar() {
       ]);
       const evList = Array.isArray(eventsRes) ? eventsRes : (Array.isArray(eventsRes?.data) ? eventsRes.data : []);
       const carList = Array.isArray(carsRes) ? carsRes : (Array.isArray(carsRes?.data) ? carsRes.data : []);
-      setEvents(evList);
+      const normalizedEvents = evList.flatMap((item) => {
+        if (Array.isArray(item?.bookings)) {
+          const carTitle = `${item.brandName || ''} ${item.carName || ''}`.trim() || 'Vehicle';
+          return item.bookings.map((slot) => ({
+            ...slot,
+            carId: item.carId,
+            carTitle,
+            carName: item.carName || carTitle,
+            startDate: slot.fromDate || slot.startDate,
+            endDate: slot.toDate || slot.endDate,
+            totalAmount: Number(slot.totalPrice ?? slot.totalAmount ?? 0),
+          }));
+        }
+        return [{
+          ...item,
+          startDate: item.fromDate || item.startDate,
+          endDate: item.toDate || item.endDate,
+          totalAmount: Number(item.totalPrice ?? item.totalAmount ?? 0),
+        }];
+      });
+      setEvents(normalizedEvents);
       setCars(carList);
     } catch (err) {
       console.error('Failed to load calendar data:', err);
@@ -61,6 +81,13 @@ export function OwnerCalendar() {
     setCurrentDate(new Date());
   };
 
+  const formatLocalDate = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  };
+
   // Generate calendar grid days
   const calendarDays = useMemo(() => {
     const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay(); // 0 = Sunday
@@ -71,31 +98,32 @@ export function OwnerCalendar() {
 
     // Previous month padding days
     for (let i = firstDayOfMonth - 1; i >= 0; i--) {
+      const d = new Date(currentYear, currentMonth - 1, daysInPrevMonth - i);
       days.push({
-        day: daysInPrevMonth - i,
+        day: d.getDate(),
         isCurrentMonth: false,
-        dateString: `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(daysInPrevMonth - i).padStart(2, '0')}`
+        dateString: formatLocalDate(d)
       });
     }
 
     // Current month days
     for (let i = 1; i <= daysInMonth; i++) {
-      const monthStr = String(currentMonth + 1).padStart(2, '0');
-      const dayStr = String(i).padStart(2, '0');
+      const d = new Date(currentYear, currentMonth, i);
       days.push({
         day: i,
         isCurrentMonth: true,
-        dateString: `${currentYear}-${monthStr}-${dayStr}`
+        dateString: formatLocalDate(d)
       });
     }
 
     // Next month padding days to fill 35 or 42 grid cells
     const remaining = (7 - (days.length % 7)) % 7;
     for (let i = 1; i <= remaining; i++) {
+      const d = new Date(currentYear, currentMonth + 1, i);
       days.push({
         day: i,
         isCurrentMonth: false,
-        dateString: `${currentYear}-${String(currentMonth + 2).padStart(2, '0')}-${String(i).padStart(2, '0')}`
+        dateString: formatLocalDate(d)
       });
     }
 
@@ -110,15 +138,22 @@ export function OwnerCalendar() {
 
   // Map events to date strings
   const eventsByDate = useMemo(() => {
+    const parseLocalDate = (str) => {
+      if (!str || typeof str !== 'string') return null;
+      const parts = str.split('T')[0].split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+
     const map = {};
     filteredEvents.forEach(evt => {
-      // evt.startDate and evt.endDate in YYYY-MM-DD
-      const start = new Date(evt.startDate);
-      const end = new Date(evt.endDate);
-      
+      const start = parseLocalDate(evt.startDate);
+      const end = parseLocalDate(evt.endDate);
+      if (!start || !end) return;
+
       const curr = new Date(start);
       while (curr <= end) {
-        const dStr = curr.toISOString().split('T')[0];
+        const dStr = formatLocalDate(curr);
         if (!map[dStr]) map[dStr] = [];
         map[dStr].push(evt);
         curr.setDate(curr.getDate() + 1);
@@ -141,7 +176,7 @@ export function OwnerCalendar() {
     return 'bg-slate-700/50 text-slate-300 border-slate-600 hover:bg-slate-700';
   };
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = formatLocalDate(new Date());
 
   return (
     <div className="space-y-6">

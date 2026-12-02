@@ -31,15 +31,15 @@ export function OwnerRevenue() {
   }, []);
 
   const formatCurrency = (val) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0);
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(val || 0);
   };
 
-  const grossRevenue = revenueData?.grossRevenue || revenueData?.totalRevenue || 0;
-  const platformFee = revenueData?.platformFee || grossRevenue * 0.15;
-  const netEarnings = revenueData?.netEarnings || grossRevenue * 0.85;
-  const monthlyRevenue = revenueData?.monthlyRevenue || 0;
-  const weeklyRevenue = revenueData?.weeklyRevenue || 0;
-  const carRevenues = revenueData?.carRevenues || revenueData?.perCarLedger || [];
+  const grossRevenue = Number(revenueData?.grossRevenue ?? revenueData?.totalRevenue ?? 0);
+  const platformFee = Number(revenueData?.platformFee ?? grossRevenue * 0.15);
+  const netEarnings = Number(revenueData?.netEarnings ?? grossRevenue * 0.85);
+  const monthlyRevenue = Number(revenueData?.monthlyRevenue ?? 0);
+  const weeklyRevenue = Number(revenueData?.weeklyRevenue ?? 0);
+  const carRevenues = revenueData?.carRevenueList || revenueData?.carRevenues || revenueData?.perCarLedger || [];
 
   return (
     <div className="space-y-6">
@@ -179,9 +179,9 @@ export function OwnerRevenue() {
               </thead>
               <tbody className="divide-y divide-slate-800/60">
                 {carRevenues.map((item, idx) => {
-                  const gross = item.grossRevenue || item.totalEarnings || 0;
+                  const gross = Number(item.grossRevenue ?? item.totalEarnings ?? 0);
                   const fee = gross * 0.15;
-                  const net = item.netEarnings || (gross * 0.85);
+                  const net = Number(item.netEarnings ?? (gross * 0.85));
 
                   return (
                     <tr key={idx} className="hover:bg-slate-800/30 transition-colors">
@@ -192,16 +192,16 @@ export function OwnerRevenue() {
                           </div>
                           <div>
                             <span className="font-bold text-white text-sm block">
-                              {item.carBrand || item.brandName || ''} {item.carModel || item.carName || ''}
+                              {item.brandName || item.carBrand || ''} {item.carName || item.carModel || ''}
                             </span>
                             <span className="text-[11px] font-mono text-slate-400">
-                              {item.licensePlate || item.plateNumber || 'ID: ' + (item.carId || item.id || idx + 1)}
+                              {item.registrationNumber || item.licensePlate || item.plateNumber || 'ID: ' + (item.carId || item.id || idx + 1)}
                             </span>
                           </div>
                         </div>
                       </td>
                       <td className="py-4 px-6 text-slate-300 font-medium">
-                        {item.bookingCount || item.totalTrips || 0} trips
+                        {item.completedBookings ?? item.bookingCount ?? item.totalTrips ?? 0} trips
                       </td>
                       <td className="py-4 px-6 text-slate-300">
                         {formatCurrency(gross)}

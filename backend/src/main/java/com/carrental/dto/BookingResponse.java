@@ -14,6 +14,7 @@ public class BookingResponse {
     private Long carId;
     private String carName;
     private String brandName;
+    private String registrationNumber;
     private Long garageId;
     private String garageName;
     private String garageCity;
@@ -95,6 +96,14 @@ public class BookingResponse {
 
     public void setBrandName(String brandName) {
         this.brandName = brandName;
+    }
+
+    public String getRegistrationNumber() {
+        return registrationNumber;
+    }
+
+    public void setRegistrationNumber(String registrationNumber) {
+        this.registrationNumber = registrationNumber;
     }
 
     public String getCarImageUrl() {

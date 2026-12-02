@@ -94,7 +94,7 @@ export const ManageCars = () => {
       pricePerDay: car.pricePerDay,
       description: car.description || '',
       imageUrl: car.imageUrl || '',
-      available: car.available,
+      available: car.isUnderMaintenance !== undefined ? !car.isUnderMaintenance : car.available,
     });
     setFormError('');
     setIsModalOpen(true);
@@ -247,7 +247,7 @@ export const ManageCars = () => {
                       <p className="text-[11px] text-slate-400">{car.seatingCapacity || 5} Seats • {car.carType || 'SEDAN'}</p>
                     </td>
                     <td className="py-3.5 px-4 font-mono font-extrabold text-white text-sm">
-                      ${car.pricePerDay} <span className="text-[10px] text-slate-400 font-normal">/ day</span>
+                      ₹{car.pricePerDay} <span className="text-[10px] text-slate-400 font-normal">/ day</span>
                     </td>
                     <td className="py-3.5 px-4">
                       <button
@@ -390,7 +390,7 @@ export const ManageCars = () => {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-300 mb-1">Price Per Day ($) *</label>
+                  <label className="block font-semibold text-slate-300 mb-1">Price Per Day (₹) *</label>
                   <input
                     type="number"
                     step="0.01"

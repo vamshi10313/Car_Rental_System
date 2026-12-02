@@ -167,7 +167,7 @@ export const AdminAnalytics = () => {
   const metricConfigs = {
     commission: {
       label: 'Platform Net Revenue (15%)',
-      unit: '$',
+      unit: '₹',
       maxVal: maxCommission,
       accentColor: 'text-emerald-400',
       barGradient: 'from-emerald-600 via-teal-500 to-emerald-400',
@@ -176,7 +176,7 @@ export const AdminAnalytics = () => {
     },
     revenue: {
       label: 'Gross Merchandise Volume (GMV)',
-      unit: '$',
+      unit: '₹',
       maxVal: maxRevenue,
       accentColor: 'text-cyan-400',
       barGradient: 'from-cyan-600 via-sky-500 to-teal-300',
@@ -185,7 +185,7 @@ export const AdminAnalytics = () => {
     },
     payouts: {
       label: 'Partner Fleet Payouts (85%)',
-      unit: '$',
+      unit: '₹',
       maxVal: maxPayouts,
       accentColor: 'text-indigo-400',
       barGradient: 'from-indigo-600 via-violet-500 to-sky-400',
@@ -243,7 +243,7 @@ export const AdminAnalytics = () => {
             </span>
           </div>
           <p className="text-2xl font-extrabold text-emerald-400 font-mono">
-            ${data?.platformCommissionEarnings || '0.00'}
+            ₹{data?.platformCommissionEarnings || '0.00'}
           </p>
           <p className="text-[11px] text-emerald-400/80 font-medium flex items-center gap-1">
             <ArrowUpRight className="w-3.5 h-3.5" /> Net Admin Take-Rate
@@ -257,7 +257,7 @@ export const AdminAnalytics = () => {
             <DollarSign className="w-4 h-4 text-cyan-400" />
           </div>
           <p className="text-2xl font-extrabold text-cyan-300 font-mono">
-            ${data?.totalGrossRevenue || '0.00'}
+            ₹{data?.totalGrossRevenue || '0.00'}
           </p>
           <p className="text-[11px] text-slate-400">Total completed bookings</p>
         </div>
@@ -269,7 +269,7 @@ export const AdminAnalytics = () => {
             <Building2 className="w-4 h-4 text-indigo-400" />
           </div>
           <p className="text-2xl font-extrabold text-indigo-300 font-mono">
-            ${data?.partnerPayoutsTotal || '0.00'}
+            ₹{data?.partnerPayoutsTotal || '0.00'}
           </p>
           <p className="text-[11px] text-slate-400">Disbursed to garages</p>
         </div>
@@ -365,7 +365,7 @@ export const AdminAnalytics = () => {
               }`}
             >
               <TrendingUp className="w-3.5 h-3.5" />
-              Gross GMV ($)
+              Gross GMV (₹)
             </button>
             <button
               onClick={() => setSelectedMetric('payouts')}
@@ -464,13 +464,13 @@ export const AdminAnalytics = () => {
 
               if (selectedMetric === 'commission') {
                 val = Number(m.platformCommission) || 0;
-                tooltipVal = `$${val.toFixed(2)} (15% Cut)`;
+                tooltipVal = `₹${val.toFixed(2)} (15% Cut)`;
               } else if (selectedMetric === 'revenue') {
                 val = Number(m.revenue) || 0;
-                tooltipVal = `$${val.toFixed(2)} Gross GMV`;
+                tooltipVal = `₹${val.toFixed(2)} Gross GMV`;
               } else if (selectedMetric === 'payouts') {
                 val = Number(m.partnerPayouts) || 0;
-                tooltipVal = `$${val.toFixed(2)} Partner Payout`;
+                tooltipVal = `₹${val.toFixed(2)} Partner Payout`;
               } else {
                 val = Number(m.bookings) || 0;
                 tooltipVal = `${val} Bookings`;
@@ -499,7 +499,7 @@ export const AdminAnalytics = () => {
                       <div className="text-[10px] font-bold text-amber-400">{m.month}</div>
                       <div className="text-xs font-extrabold font-mono text-white">{tooltipVal}</div>
                       <div className="text-[9px] text-slate-400 flex items-center justify-center gap-2 pt-0.5 border-t border-slate-800">
-                        <span>GMV: ${Number(m.revenue || 0).toFixed(0)}</span>
+                        <span>GMV: ₹{Number(m.revenue || 0).toFixed(0)}</span>
                         <span>•</span>
                         <span>{m.bookings || 0} bks</span>
                       </div>
@@ -774,7 +774,7 @@ export const AdminAnalytics = () => {
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">15%</span>
             </div>
             <p className="text-2xl font-black text-emerald-400 font-mono">
-              ${(targetGmv * 0.15).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              ₹{(targetGmv * 0.15).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
             <p className="text-[10px] text-slate-400">Net platform retention revenue</p>
           </div>
@@ -787,7 +787,7 @@ export const AdminAnalytics = () => {
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold">85%</span>
             </div>
             <p className="text-2xl font-black text-indigo-300 font-mono">
-              ${(targetGmv * 0.85).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              ₹{(targetGmv * 0.85).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
             <p className="text-[10px] text-slate-400">Disbursed to partner rental garages</p>
           </div>
@@ -800,7 +800,7 @@ export const AdminAnalytics = () => {
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">~12.5%</span>
             </div>
             <p className="text-2xl font-black text-amber-400 font-mono">
-              ${(targetGmv * 0.125).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              ₹{(targetGmv * 0.125).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
             <p className="text-[10px] text-slate-400">After payment gateway & support costs (~2.5%)</p>
           </div>

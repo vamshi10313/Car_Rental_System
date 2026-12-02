@@ -20,7 +20,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/customer")
-@PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
 @Tag(name = "Customer Portal", description = "Endpoints for car rental customers to browse fleet, create bookings, view history, and manage profile")
 public class CustomerController {
 
@@ -34,6 +33,7 @@ public class CustomerController {
     // 1. DASHBOARD & OVERVIEW
     // ==========================================
     @Operation(summary = "Get customer dashboard overview, summary counts, and recommendations")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @GetMapping("/dashboard")
     public ResponseEntity<ApiResponse<CustomerDashboardDto>> getCustomerDashboard(
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -85,6 +85,7 @@ public class CustomerController {
     // 3. BOOKINGS MANAGEMENT
     // ==========================================
     @Operation(summary = "Submit a new booking reservation request")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @PostMapping("/bookings")
     public ResponseEntity<ApiResponse<BookingResponse>> createBooking(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -95,6 +96,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Get all bookings for the authenticated customer")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @GetMapping("/bookings")
     public ResponseEntity<ApiResponse<List<BookingResponse>>> getMyBookings(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -105,6 +107,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Get specific booking details by ID")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @GetMapping("/bookings/{id}")
     public ResponseEntity<ApiResponse<BookingResponse>> getBookingById(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -114,6 +117,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Cancel an eligible customer booking")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @PatchMapping("/bookings/{id}/cancel")
     public ResponseEntity<ApiResponse<BookingResponse>> cancelBooking(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -123,6 +127,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Simulate payment for an approved booking")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @PostMapping("/bookings/{id}/pay")
     public ResponseEntity<ApiResponse<BookingResponse>> payBooking(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -133,6 +138,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Get upcoming approved rentals")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @GetMapping("/upcoming")
     public ResponseEntity<ApiResponse<List<BookingResponse>>> getUpcomingRentals(
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -141,6 +147,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Get past booking history")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @GetMapping("/history")
     public ResponseEntity<ApiResponse<List<BookingResponse>>> getBookingHistory(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -153,6 +160,7 @@ public class CustomerController {
     // 4. FAVORITES MANAGEMENT
     // ==========================================
     @Operation(summary = "Get customer saved favorite cars")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @GetMapping("/favorites")
     public ResponseEntity<ApiResponse<List<CarDto>>> getFavorites(@AuthenticationPrincipal UserDetails userDetails) {
         List<CarDto> favorites = customerService.getFavorites(userDetails.getUsername());
@@ -160,6 +168,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Save a vehicle to customer favorites")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @PostMapping("/favorites/{carId}")
     public ResponseEntity<ApiResponse<Void>> addFavorite(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -169,6 +178,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Remove a vehicle from customer favorites")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @DeleteMapping("/favorites/{carId}")
     public ResponseEntity<ApiResponse<Void>> removeFavorite(
             @AuthenticationPrincipal UserDetails userDetails,
@@ -181,6 +191,7 @@ public class CustomerController {
     // 5. PROFILE MANAGEMENT
     // ==========================================
     @Operation(summary = "Get customer profile details")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @GetMapping("/profile")
     public ResponseEntity<ApiResponse<UserDto>> getCustomerProfile(@AuthenticationPrincipal UserDetails userDetails) {
         UserDto profile = customerService.getCustomerProfile(userDetails.getUsername());
@@ -188,6 +199,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Update customer contact profile")
+    @PreAuthorize("hasAnyAuthority('ROLE_CUSTOMER', 'ROLE_GARAGE_OWNER', 'ROLE_ADMIN')")
     @PutMapping("/profile")
     public ResponseEntity<ApiResponse<UserDto>> updateCustomerProfile(
             @AuthenticationPrincipal UserDetails userDetails,

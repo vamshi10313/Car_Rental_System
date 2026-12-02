@@ -14,7 +14,6 @@ public class CarDto {
     @NotBlank(message = "Car name is required")
     private String name;
 
-    @NotNull(message = "Brand ID is required")
     private Long brandId;
 
     private String brandName;

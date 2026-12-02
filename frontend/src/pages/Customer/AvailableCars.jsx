@@ -113,7 +113,7 @@ export function AvailableCars() {
     setSelectedCarType('');
     setSelectedFuel('');
     setSelectedTransmission('');
-    setMaxPrice(500);
+    setMaxPrice(5000);
     setFromDate('');
     setToDate('');
     setSortBy('featured');

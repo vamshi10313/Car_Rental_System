@@ -79,6 +79,39 @@ export function OwnerBookings() {
     setExpandedCards({});
   };
 
+  // Normalize flat BookingResponse DTO (and legacy nested fallback) fields
+  const getBookingFields = (b) => {
+    const customerName = b.userName || b.user?.fullName || b.user?.name || b.customerName || 'Customer';
+    const customerEmail = b.userEmail || b.user?.email || b.customerEmail || 'No email provided';
+    const customerPhone = b.userPhone || b.user?.phone || b.customerPhone || 'No phone provided';
+    const customerId = b.userId || b.user?.id || 'N/A';
+    const carName = (b.brandName || b.carName)
+      ? `${b.brandName ? `${b.brandName} ` : ''}${b.carName || ''}`.trim()
+      : `${b.car?.brand || 'Vehicle'} ${b.car?.model || ''}`.trim();
+    const carPlate = b.registrationNumber || b.car?.licensePlate || b.car?.registrationNumber || '';
+    const carImageUrl = b.carImageUrl || b.car?.imageUrl || '';
+    const garageAddress = b.garageAddress || b.car?.garage?.address || 'Garage Primary Address';
+    const startDate = b.fromDate || b.startDate || '';
+    const endDate = b.toDate || b.endDate || '';
+    const totalAmount = Number(b.totalPrice ?? b.totalAmount ?? 0);
+
+    return {
+      customerName,
+      customerEmail,
+      customerPhone,
+      customerId,
+      carName,
+      carPlate,
+      carImageUrl,
+      garageAddress,
+      startDate,
+      endDate,
+      totalAmount,
+      ownerPayout: (totalAmount * 0.85).toFixed(2),
+      platformFee: (totalAmount * 0.15).toFixed(2),
+    };
+  };
+
   // Filtered bookings
   const filteredBookings = useMemo(() => {
     return bookings.filter(b => {
@@ -91,19 +124,14 @@ export function OwnerBookings() {
       else if (selectedTab === 'CANCELLED_REJECTED') matchesTab = status === 'CANCELLED' || status === 'REJECTED';
 
       // Search filter
-      const customerName = (b.user?.fullName || b.customerName || '').toLowerCase();
-      const customerEmail = (b.user?.email || b.customerEmail || '').toLowerCase();
-      const carName = `${b.car?.brand || ''} ${b.car?.model || ''}`.toLowerCase();
-      const licensePlate = (b.car?.licensePlate || '').toLowerCase();
-      const bookingId = `#${b.id}`.toLowerCase();
-
+      const fields = getBookingFields(b);
       const query = searchQuery.toLowerCase();
       const matchesSearch =
-        customerName.includes(query) ||
-        customerEmail.includes(query) ||
-        carName.includes(query) ||
-        licensePlate.includes(query) ||
-        bookingId.includes(query);
+        fields.customerName.toLowerCase().includes(query) ||
+        fields.customerEmail.toLowerCase().includes(query) ||
+        fields.carName.toLowerCase().includes(query) ||
+        fields.carPlate.toLowerCase().includes(query) ||
+        `#${b.id}`.toLowerCase().includes(query);
 
       return matchesTab && matchesSearch;
     });
@@ -125,14 +153,13 @@ export function OwnerBookings() {
   // Action Triggers
   const handleTriggerAction = (action, booking, e) => {
     if (e) e.stopPropagation();
-    const customer = booking.user?.fullName || booking.customerName || 'Customer';
-    const carName = `${booking.car?.brand || ''} ${booking.car?.model || ''}`;
-    
+    const { customerName, carName } = getBookingFields(booking);
+
     setConfirmModal({
       isOpen: true,
       action,
       bookingId: booking.id,
-      bookingDetails: `Booking #${booking.id} for ${customer} (${carName})`,
+      bookingDetails: `Booking #${booking.id} for ${customerName} (${carName})`,
       loading: false
     });
   };
@@ -156,7 +183,7 @@ export function OwnerBookings() {
       fetchBookings();
     } catch (err) {
       console.error(`Failed to ${action} booking:`, err);
-      const msg = err.response?.data?.message || `Failed to ${action.toLowerCase()} booking.`;
+      const msg = err.message || err.response?.data?.message || `Failed to ${action.toLowerCase()} booking.`;
       showToast(msg, 'error');
       setConfirmModal(prev => ({ ...prev, loading: false }));
     }
@@ -330,15 +357,22 @@ export function OwnerBookings() {
         <div className="space-y-4">
           {filteredBookings.map((b) => {
             const isExpanded = !!expandedCards[b.id];
-            const customerName = b.user?.fullName || b.customerName || 'Customer';
-            const customerEmail = b.user?.email || b.customerEmail || 'No email provided';
-            const customerPhone = b.user?.phone || b.customerPhone || 'No phone provided';
-            const carName = `${b.car?.brand || 'Vehicle'} ${b.car?.model || ''}`;
-            const carPlate = b.car?.licensePlate || '';
+            const {
+              customerName,
+              customerEmail,
+              customerPhone,
+              customerId,
+              carName,
+              carPlate,
+              carImageUrl,
+              garageAddress,
+              startDate,
+              endDate,
+              totalAmount,
+              ownerPayout,
+              platformFee,
+            } = getBookingFields(b);
             const status = (b.status || '').toUpperCase();
-            const totalAmount = b.totalAmount || 0;
-            const ownerPayout = (totalAmount * 0.85).toFixed(2);
-            const platformFee = (totalAmount * 0.15).toFixed(2);
 
             return (
               <div
@@ -355,9 +389,9 @@ export function OwnerBookings() {
                   <div className="flex items-center gap-4">
                     {/* Car Thumbnail */}
                     <div className="w-14 h-14 rounded-xl bg-slate-950 overflow-hidden border border-slate-800 shrink-0">
-                      {b.car?.imageUrl ? (
+                      {carImageUrl ? (
                         <img
-                          src={b.car.imageUrl}
+                          src={carImageUrl}
                           alt={carName}
                           className="w-full h-full object-cover"
                           onError={(e) => {
@@ -391,7 +425,7 @@ export function OwnerBookings() {
                         <span>•</span>
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                          {b.startDate} to {b.endDate}
+                          {startDate} to {endDate}
                         </span>
                       </div>
                     </div>
@@ -402,8 +436,8 @@ export function OwnerBookings() {
                     <div className="flex items-center gap-3">
                       {getStatusBadge(b.status)}
                       <div className="text-right">
-                        <p className="text-sm font-bold text-white">₹{totalAmount}</p>
-                        <p className="text-[10px] text-emerald-400 font-medium">Net: ${ownerPayout}</p>
+                        <p className="text-sm font-bold text-white">₹{totalAmount.toFixed(2)}</p>
+                        <p className="text-[10px] text-emerald-400 font-medium">Net: ₹{ownerPayout}</p>
                       </div>
                     </div>
 
@@ -454,7 +488,7 @@ export function OwnerBookings() {
                         </div>
                         <div>
                           <p className="text-base font-bold text-white">{customerName}</p>
-                          <span className="text-xs text-slate-500 font-mono">User ID: #{b.user?.id || 'N/A'}</span>
+                          <span className="text-xs text-slate-500 font-mono">User ID: #{customerId}</span>
                         </div>
                         
                         <div className="space-y-2 pt-1 text-xs">
@@ -490,15 +524,15 @@ export function OwnerBookings() {
                         <div className="space-y-2 text-xs text-slate-300">
                           <div>
                             <span className="text-[11px] text-slate-500 font-semibold block">PICKUP DATE</span>
-                            <span className="font-semibold text-white">{b.startDate}</span>
+                            <span className="font-semibold text-white">{startDate}</span>
                           </div>
                           <div>
                             <span className="text-[11px] text-slate-500 font-semibold block">RETURN DATE</span>
-                            <span className="font-semibold text-white">{b.endDate}</span>
+                            <span className="font-semibold text-white">{endDate}</span>
                           </div>
                           <div>
                             <span className="text-[11px] text-slate-500 font-semibold block">LOCATION</span>
-                            <span className="text-slate-200">{b.car?.garage?.address || 'Garage Primary Address'}</span>
+                            <span className="text-slate-200">{garageAddress}</span>
                           </div>
                         </div>
                       </div>
@@ -513,11 +547,11 @@ export function OwnerBookings() {
                         <div className="space-y-1.5 text-xs">
                           <div className="flex justify-between text-slate-300">
                             <span>Gross Booking Total</span>
-                            <span className="font-semibold text-white">₹{totalAmount}</span>
+                            <span className="font-semibold text-white">₹{totalAmount.toFixed(2)}</span>
                           </div>
                           <div className="flex justify-between text-slate-400">
                             <span>DriveElite Platform Fee (15%)</span>
-                            <span className="text-rose-400">-${platformFee}</span>
+                            <span className="text-rose-400">-₹{platformFee}</span>
                           </div>
                           <div className="pt-2 border-t border-slate-800 flex justify-between text-emerald-400 font-bold text-sm">
                             <span>Owner Net Payout (85%)</span>

@@ -234,7 +234,7 @@ export const OwnerDashboard = () => {
           <div>
             <h4 className="text-sm font-bold text-white">DriveElite Direct Partner Settlement (85%)</h4>
             <p className="text-xs text-slate-400">
-              Gross GMV: <strong className="text-white">₹{revenue?.totalRevenue || stats?.grossRevenue || '0.00'}</strong> • Platform Fee (15%): <strong className="text-rose-400">₹-{revenue?.platformFee || '0.00'}</strong>
+              Gross GMV: <strong className="text-white">₹{revenue?.totalRevenue || stats?.totalRevenue || stats?.grossRevenue || '0.00'}</strong> • Platform Fee (15%): <strong className="text-rose-400">₹-{revenue?.platformFee || stats?.platformFee || '0.00'}</strong>
             </p>
           </div>
         </div>
@@ -371,11 +371,13 @@ export const OwnerDashboard = () => {
                 </div>
 
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  car.available
+                  !car.isUnderMaintenance && car.available
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                    : !car.isUnderMaintenance && car.isCurrentlyBooked
+                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                     : 'bg-slate-800 text-slate-400 border border-slate-700'
                 }`}>
-                  {car.available ? 'AVAILABLE' : 'INACTIVE'}
+                  {!car.isUnderMaintenance && car.available ? 'AVAILABLE' : !car.isUnderMaintenance && car.isCurrentlyBooked ? 'BOOKED' : 'INACTIVE'}
                 </span>
               </div>
             ))}

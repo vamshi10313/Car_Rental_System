@@ -119,10 +119,12 @@ export function BookingDetails() {
   // Duration in days
   const getDaysCount = () => {
     if (!startDate || !endDate) return booking.days || 1;
-    const diff = Math.abs(new Date(endDate) - new Date(startDate));
-    return Math.ceil(diff / (1000 * 60 * 60 * 24)) + 1;
+    const diff = Math.round((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24));
+    return Math.max(1, diff);
   };
   const durationDays = booking.days || getDaysCount();
+  const dailyRate = car.pricePerDay || booking.pricePerDay || (booking.totalPrice / durationDays);
+  const catalogCarId = car.id || booking.carId;
 
   // Lifecycle steps
   const steps = [
@@ -285,20 +287,22 @@ export function BookingDetails() {
               <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex gap-4">
                 <div className="w-28 h-24 rounded-xl overflow-hidden bg-slate-900 shrink-0">
                   <img
-                    src={car.imageUrl || 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80'}
+                    src={booking.carImageUrl || car.imageUrl || 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80'}
                     alt={car.name || booking.carName}
                     className="w-full h-full object-cover object-center"
                   />
                 </div>
                 <div className="space-y-1">
                   <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-900 text-sky-400 border border-slate-700">
-                    {car.brandName || car.brand?.name || 'Verified Fleet'}
+                    {booking.brandName || car.brandName || car.brand?.name || 'Verified Fleet'}
                   </span>
                   <h4 className="text-sm font-bold text-white">{car.name || booking.carName}</h4>
-                  <p className="text-xs text-slate-400">
-                    {car.transmission} • {car.fuelType} • {car.seatingCapacity || 5} Seats
-                  </p>
-                  <p className="text-xs font-bold text-sky-400">₹{car.pricePerDay || (booking.totalPrice / durationDays)} / day</p>
+                  {(car.transmission || car.fuelType) && (
+                    <p className="text-xs text-slate-400">
+                      {[car.transmission, car.fuelType, car.seatingCapacity ? `${car.seatingCapacity} Seats` : null].filter(Boolean).join(' • ')}
+                    </p>
+                  )}
+                  <p className="text-xs font-bold text-sky-400">₹{dailyRate} / day</p>
                 </div>
               </div>
 
@@ -384,7 +388,7 @@ export function BookingDetails() {
             </h4>
             <div className="space-y-2 text-xs">
               <div className="flex justify-between text-slate-400">
-                <span>Base Rate (${booking.car?.pricePerDay || (booking.totalPrice / durationDays)} × {durationDays} days)</span>
+                <span>Base Rate (₹{dailyRate} × {durationDays} days)</span>
                 <span className="font-mono text-slate-200">₹{booking.totalPrice}</span>
               </div>
               <div className="flex justify-between text-slate-400">
@@ -434,9 +438,9 @@ export function BookingDetails() {
                 </button>
               )}
 
-              {car.id && (
+              {catalogCarId && (
                 <Link
-                  to={`/cars/${car.id}`}
+                  to={`/cars/${catalogCarId}`}
                   className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300 text-xs font-semibold text-center transition-colors"
                 >
                   View Vehicle Catalog

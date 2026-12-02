@@ -73,7 +73,8 @@ export function OwnerCars() {
     pricePerDay: car.pricePerDay || 50,
     imageUrl: car.imageUrl || '',
     description: car.description || '',
-    available: car.available !== undefined ? car.available : true
+    available: car.isUnderMaintenance !== undefined ? !car.isUnderMaintenance : (car.available !== undefined ? car.available : true),
+    isCurrentlyBooked: !!car.isCurrentlyBooked
   });
 
   const fetchCars = async () => {
@@ -227,7 +228,7 @@ export function OwnerCars() {
     setConfirmDialog(prev => ({ ...prev, loading: true }));
     try {
       const res = await ownerApi.deleteCar(confirmDialog.carId);
-      const message = res.data?.message || 'Vehicle removed or deactivated safely.';
+      const message = res?.message || res?.data?.message || 'Vehicle removed or deactivated safely.';
       showToast(message);
       setConfirmDialog({ isOpen: false, carId: null, carName: '', loading: false });
       fetchCars();
@@ -452,7 +453,7 @@ export function OwnerCars() {
                 )}
 
                 {/* Status Badge */}
-                <div className="absolute top-3 left-3">
+                <div className="absolute top-3 left-3 flex items-center gap-1.5">
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-md flex items-center gap-1.5 shadow-lg ${
                     car.available
                       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
@@ -461,6 +462,11 @@ export function OwnerCars() {
                     <span className={`w-1.5 h-1.5 rounded-full ${car.available ? 'bg-emerald-400' : 'bg-rose-400'}`} />
                     {car.available ? 'Available' : 'Inactive'}
                   </span>
+                  {car.available && car.isCurrentlyBooked && (
+                    <span className="px-2 py-1 rounded-full text-[10px] font-semibold backdrop-blur-md bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-lg">
+                      Booked Today
+                    </span>
+                  )}
                 </div>
 
                 {/* License Plate Tag */}

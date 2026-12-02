@@ -4,6 +4,7 @@ import com.carrental.dto.BookingRequest;
 import com.carrental.dto.BookingResponse;
 import com.carrental.entity.Booking;
 import com.carrental.entity.Car;
+import com.carrental.entity.Garage;
 import com.carrental.entity.User;
 import com.carrental.exception.BadRequestException;
 import com.carrental.exception.ResourceNotFoundException;
@@ -40,6 +41,10 @@ public class BookingService {
 
         Car car = carRepository.findById(request.getCarId())
                 .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + request.getCarId()));
+
+        if (car.getGarage() == null || car.getGarage().getStatus() != Garage.GarageStatus.APPROVED) {
+            throw new BadRequestException("Cannot book vehicle from an unverified or pending garage.");
+        }
 
         if (!Boolean.TRUE.equals(car.getAvailable())) {
             throw new BadRequestException("Car is currently marked as unavailable for rent");
@@ -118,6 +123,10 @@ public class BookingService {
             throw new BadRequestException("You are not authorized to process payment for this booking");
         }
 
+        if (booking.getStatus() == Booking.BookingStatus.CANCELLED || booking.getStatus() == Booking.BookingStatus.REJECTED) {
+            throw new BadRequestException("Cannot process payment for a cancelled or rejected booking");
+        }
+
         booking.setPaymentStatus(Booking.PaymentStatus.PAID);
         Booking updated = bookingRepository.save(booking);
         return mapToResponse(updated);
@@ -138,6 +147,7 @@ public class BookingService {
             if (booking.getCar().getBrand() != null) {
                 res.setBrandName(booking.getCar().getBrand().getName());
             }
+            res.setRegistrationNumber(booking.getCar().getRegistrationNumber());
             res.setCarImageUrl(booking.getCar().getImageUrl());
             res.setPricePerDay(booking.getCar().getPricePerDay());
         }

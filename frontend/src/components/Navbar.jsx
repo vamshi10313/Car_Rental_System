@@ -74,6 +74,12 @@ export const Navbar = () => {
     return '/';
   };
 
+  const getProfileLink = () => {
+    if (isAdmin) return '/admin/profile';
+    if (isOwner) return '/owner/profile';
+    return '/customer/profile';
+  };
+
   const getSubtitle = () => {
     if (isAdmin) return 'Admin Governance Portal';
     if (isOwner) return 'Garage Owner Portal';
@@ -106,7 +112,7 @@ export const Navbar = () => {
                 )}
               </div>
               <div>
-                <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-sky-400 bg-clip-text text-transparent">
+                <span className="text-xl font-bold tracking-tight text-white">
                   Drive<span className={isAdmin ? 'text-amber-400' : isOwner ? 'text-purple-400' : 'text-sky-400'}>Elite</span>
                 </span>
                 <span
@@ -385,7 +391,11 @@ export const Navbar = () => {
           <div className="hidden md:flex items-center gap-3">
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700">
+                <Link
+                  to={getProfileLink()}
+                  title="View Profile"
+                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-sky-500/50 transition-colors"
+                >
                   <div
                     className={`w-7 h-7 rounded-full text-white flex items-center justify-center font-bold text-xs shadow ${
                       isAdmin
@@ -403,7 +413,7 @@ export const Navbar = () => {
                       {getRoleLabel()}
                     </span>
                   </div>
-                </div>
+                </Link>
 
                 <button
                   onClick={handleLogout}

@@ -82,8 +82,8 @@ export function BookingHistory() {
 
   const getDaysCount = (start, end) => {
     if (!start || !end) return 1;
-    const diff = Math.abs(new Date(end) - new Date(start));
-    return Math.ceil(diff / (1000 * 60 * 60 * 24)) + 1;
+    const diff = Math.round((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24));
+    return Math.max(1, diff);
   };
 
   return (
@@ -226,7 +226,7 @@ export function BookingHistory() {
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 flex-1">
                     <div className="w-full sm:w-32 h-24 rounded-2xl overflow-hidden bg-slate-950 shrink-0 border border-slate-800">
                       <img
-                        src={car.imageUrl || 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80'}
+                        src={b.carImageUrl || car.imageUrl || 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&auto=format&fit=crop&q=80'}
                         alt={car.name || b.carName}
                         className="w-full h-full object-cover object-center grayscale hover:grayscale-0 transition-all duration-300"
                       />

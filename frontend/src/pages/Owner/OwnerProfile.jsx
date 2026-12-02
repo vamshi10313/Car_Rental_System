@@ -4,8 +4,10 @@ import {
   Save, AlertTriangle, CheckCircle2, RefreshCw, KeyRound, Building2
 } from 'lucide-react';
 import { ownerApi } from '../../api';
+import { useAuth } from '../../context/AuthContext';
 
 export function OwnerProfile() {
+  const { updateUser } = useAuth();
   const [profile, setProfile] = useState(null);
   const [garage, setGarage] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -14,7 +16,7 @@ export function OwnerProfile() {
 
   // Form State
   const [formData, setFormData] = useState({
-    fullName: '',
+    name: '',
     phone: '',
     address: ''
   });
@@ -36,7 +38,7 @@ export function OwnerProfile() {
       const data = profileRes?.data !== undefined ? profileRes.data : profileRes || {};
       setProfile(data);
       setFormData({
-        fullName: data.fullName || '',
+        name: data.name || data.fullName || '',
         phone: data.phone || '',
         address: data.address || ''
       });
@@ -58,12 +60,20 @@ export function OwnerProfile() {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await ownerApi.updateMyProfile(formData);
-      setProfile(res.data);
+      const res = await ownerApi.updateMyProfile({
+        name: formData.name.trim(),
+        phone: formData.phone.trim(),
+        address: formData.address.trim()
+      });
+      const updated = res?.data !== undefined ? res.data : res;
+      setProfile(updated);
+      if (updated) {
+        updateUser({ name: updated.name, phone: updated.phone, address: updated.address });
+      }
       showToast('Profile contact information updated successfully!');
     } catch (err) {
       console.error('Failed to update profile:', err);
-      showToast(err.response?.data?.message || 'Failed to update profile.', 'error');
+      showToast(err.message || err.response?.data?.message || 'Failed to update profile.', 'error');
     } finally {
       setSaving(false);
     }
@@ -119,9 +129,9 @@ export function OwnerProfile() {
             {/* Identity Card */}
             <div className="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl backdrop-blur-md text-center">
               <div className="w-20 h-20 mx-auto rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-2xl font-bold mb-4 shadow-inner">
-                {profile?.fullName ? profile.fullName.charAt(0).toUpperCase() : 'O'}
+                {(profile?.name || profile?.fullName) ? (profile.name || profile.fullName).charAt(0).toUpperCase() : 'O'}
               </div>
-              <h2 className="text-lg font-bold text-white">{profile?.fullName || 'Garage Partner'}</h2>
+              <h2 className="text-lg font-bold text-white">{profile?.name || profile?.fullName || 'Garage Partner'}</h2>
               <p className="text-xs text-slate-400 mt-0.5">{profile?.email}</p>
               
               <div className="mt-4 pt-4 border-t border-slate-800">
@@ -165,8 +175,8 @@ export function OwnerProfile() {
                   type="text"
                   required
                   placeholder="Your full legal name"
-                  value={formData.fullName}
-                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
@@ -198,7 +208,7 @@ export function OwnerProfile() {
                   <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="tel"
-                    placeholder="+1 (555) 000-0000"
+                    placeholder="+91 98765 43210"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full pl-10 pr-4 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500"

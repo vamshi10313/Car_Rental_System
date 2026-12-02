@@ -112,11 +112,15 @@ public class CustomerService {
                         return true;
                     return c.getGarage().getCity() != null && c.getGarage().getCity().equalsIgnoreCase(city.trim());
                 })
-                // Brand filter
+                // Brand filter (matches either brand name or brand ID)
                 .filter(c -> {
                     if (brand == null || brand.trim().isEmpty() || brand.equalsIgnoreCase("All Brands"))
                         return true;
-                    return c.getBrand() != null && c.getBrand().getName().equalsIgnoreCase(brand.trim());
+                    String b = brand.trim();
+                    return c.getBrand() != null && (
+                            (c.getBrand().getName() != null && c.getBrand().getName().equalsIgnoreCase(b)) ||
+                            String.valueOf(c.getBrand().getId()).equals(b)
+                    );
                 })
                 // Car type filter
                 .filter(c -> {

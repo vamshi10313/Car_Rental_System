@@ -354,7 +354,7 @@ export function CustomerHome() {
                     </span>
                   </div>
                   <div className="absolute bottom-3 right-3 bg-indigo-950/90 backdrop-blur-md px-3 py-1 rounded-xl text-white font-bold text-sm border border-indigo-500/30 shadow">
-                    ${car.pricePerDay}<span className="text-xs font-normal text-indigo-300">/day</span>
+                    ₹{car.pricePerDay}<span className="text-xs font-normal text-indigo-300">/day</span>
                   </div>
                 </div>
 

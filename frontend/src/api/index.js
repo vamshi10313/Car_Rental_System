@@ -576,8 +576,8 @@ export const customerApi = {
           return !(to < rs || from > re);
         });
 
-        const diffDays = Math.ceil(Math.abs(to - from) / (1000 * 60 * 60 * 24)) + 1;
-        const days = diffDays > 0 ? diffDays : 1;
+        const diffDays = Math.round((to - from) / (1000 * 60 * 60 * 24));
+        const days = Math.max(1, diffDays);
         const pricePerDay = car?.pricePerDay || 0;
         const totalAmount = days * pricePerDay;
 

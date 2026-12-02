@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { ownerApi } from '../../api';
 import { OwnerSidebar } from './OwnerSidebar';
 import {
@@ -8,18 +7,13 @@ import {
   X,
   Plus,
   Building2,
-  Car,
   Bell,
-  LogOut,
   ShieldCheck,
   Clock,
   AlertCircle,
-  ExternalLink,
 } from 'lucide-react';
 
 export const OwnerLayout = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -50,11 +44,6 @@ export const OwnerLayout = () => {
   useEffect(() => {
     fetchLayoutData();
   }, [location.pathname]);
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
 
   const getStatusBadge = () => {
     const status = garage?.status || 'UNREGISTERED';
@@ -141,15 +130,6 @@ export const OwnerLayout = () => {
                 <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping" />
               </NavLink>
             )}
-
-            <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-800">
-              <div className="w-7 h-7 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 flex items-center justify-center text-xs font-bold">
-                {user?.name ? user.name.charAt(0).toUpperCase() : 'O'}
-              </div>
-              <span className="text-xs font-semibold text-slate-300 max-w-[120px] truncate">
-                {user?.name || 'Owner'}
-              </span>
-            </div>
           </div>
         </header>
 

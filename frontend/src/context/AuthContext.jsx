@@ -90,6 +90,14 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const updateUser = (updatedFields) => {
+    setUser((prev) => {
+      const next = { ...(prev || {}), ...(updatedFields || {}) };
+      localStorage.setItem('user', JSON.stringify(next));
+      return next;
+    });
+  };
+
   const [selectedCity, setSelectedCity] = useState(() => {
     return localStorage.getItem('selectedCity') || 'All Cities';
   });
@@ -112,6 +120,7 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
+    updateUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
