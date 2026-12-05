@@ -18,7 +18,7 @@ const STATUS_TABS = [
 ];
 
 export function OwnerBookings() {
-  const { garage } = useOutletContext() || {};
+  const { garage, refreshLayout } = useOutletContext() || {};
   const isSuspended = garage?.status === 'SUSPENDED';
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -184,6 +184,7 @@ export function OwnerBookings() {
       }
       setConfirmModal({ isOpen: false, action: null, bookingId: null, bookingDetails: '', loading: false });
       fetchBookings();
+      if (refreshLayout) refreshLayout();
     } catch (err) {
       console.error(`Failed to ${action} booking:`, err);
       const msg = err.message || err.response?.data?.message || `Failed to ${action.toLowerCase()} booking.`;

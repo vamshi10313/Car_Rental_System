@@ -82,6 +82,15 @@ export const Dashboard = () => {
   }
 
   const pendingGarages = garages.filter((g) => g.status === 'PENDING');
+  const totalRevenue = Number(stats?.totalRevenue ?? 0);
+  const platformCommission = Number(
+    (stats?.platformCommission && Number(stats.platformCommission) > 0 ? stats.platformCommission : null) ??
+    (totalRevenue * 0.15)
+  );
+  const ownerPayouts = Number(
+    (stats?.ownerPayouts && Number(stats.ownerPayouts) > 0 ? stats.ownerPayouts : null) ??
+    (totalRevenue - platformCommission)
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -192,16 +201,16 @@ export const Dashboard = () => {
             </span>
           </div>
           <p className="text-2xl font-extrabold text-emerald-400 font-mono">
-            ₹{stats?.platformCommission || '0.00'}
+            ₹{platformCommission.toFixed(2)}
           </p>
           <div className="text-[10px] text-slate-400 space-y-0.5 pt-0.5 border-t border-slate-800/80">
             <div className="flex justify-between">
               <span>Gross GMV:</span>
-              <span className="text-slate-300 font-mono">₹{stats?.totalRevenue || '0.00'}</span>
+              <span className="text-slate-300 font-mono">₹{totalRevenue.toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
               <span>Partner Payouts:</span>
-              <span className="text-indigo-300 font-mono">₹{stats?.ownerPayouts || '0.00'}</span>
+              <span className="text-indigo-300 font-mono">₹{ownerPayouts.toFixed(2)}</span>
             </div>
           </div>
         </div>

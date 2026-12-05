@@ -67,11 +67,19 @@ export function CustomerHome() {
     navigate(`/cars?${params.toString()}`);
   };
 
+  const favoriteCarIds = new Set(
+    (dashboardData?.favoriteCars || []).map((c) => c.id || c.carId)
+  );
+
   const handleToggleFavorite = async (carId, e) => {
     e.preventDefault();
     e.stopPropagation();
     try {
-      await customerApi.addFavorite(carId);
+      if (favoriteCarIds.has(carId)) {
+        await customerApi.removeFavorite(carId);
+      } else {
+        await customerApi.addFavorite(carId);
+      }
       fetchDashboard();
     } catch (err) {
       console.error('Failed to toggle favorite:', err);
@@ -343,9 +351,9 @@ export function CustomerHome() {
                     <button
                       onClick={(e) => handleToggleFavorite(car.id, e)}
                       className="p-2 bg-slate-900/80 hover:bg-slate-900 rounded-full text-rose-400 backdrop-blur-md transition shadow"
-                      title="Save to Favorites"
+                      title={favoriteCarIds.has(car.id) ? 'Remove from Favorites' : 'Save to Favorites'}
                     >
-                      <Heart className="w-4 h-4" />
+                      <Heart className={`w-4 h-4 ${favoriteCarIds.has(car.id) ? 'fill-rose-400' : ''}`} />
                     </button>
                   </div>
                   <div className="absolute bottom-3 left-3">

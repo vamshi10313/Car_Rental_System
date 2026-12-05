@@ -242,20 +242,20 @@ export const ownerApi = {
       return await axiosClient.get('/owner/calendar', { params });
     } catch (err) {
       if (err.message && (err.message.includes('No static resource') || err.message.includes('404'))) {
-        const bookingsRes = await axiosClient.get('/bookings/my').catch(() => ({ data: [] }));
+        const bookingsRes = await axiosClient.get('/owner/bookings').catch(() => ({ data: [] }));
         const list = Array.isArray(bookingsRes) ? bookingsRes : (bookingsRes?.data || []);
         const events = list.map(b => ({
           bookingId: b.id,
-          carId: b.car?.id,
-          carTitle: b.car ? `${b.car.brand || b.car.brandName || ''} ${b.car.model || b.car.name || ''}` : (b.carName || 'Vehicle'),
-          carName: b.carName || (b.car ? `${b.car.brand || ''} ${b.car.model || ''}` : 'Vehicle'),
-          customerName: b.user?.fullName || b.user?.name || b.userName || b.customerName || 'Customer',
-          customerEmail: b.user?.email || b.customerEmail,
-          customerPhone: b.user?.phone || b.customerPhone,
+          carId: b.carId || b.car?.id,
+          carTitle: b.brandName || b.carName ? `${b.brandName || ''} ${b.carName || ''}`.trim() : 'Vehicle',
+          carName: b.carName || 'Vehicle',
+          customerName: b.userName || b.user?.name || b.customerName || 'Customer',
+          customerEmail: b.userEmail || b.user?.email || b.customerEmail,
+          customerPhone: b.userPhone || b.user?.phone || b.customerPhone,
           startDate: b.fromDate || b.startDate,
           endDate: b.toDate || b.endDate,
           status: b.status,
-          totalAmount: b.totalPrice || b.totalAmount || 0,
+          totalAmount: Number(b.totalPrice ?? b.totalAmount ?? 0),
         }));
         return { success: true, data: events };
       }
@@ -271,36 +271,45 @@ export const ownerApi = {
     } catch (err) {
       if (err.message && (err.message.includes('No static resource') || err.message.includes('404'))) {
         const [carsRes, bookingsRes] = await Promise.all([
-          axiosClient.get('/cars').catch(() => ({ data: [] })),
-          axiosClient.get('/bookings/my').catch(() => ({ data: [] })),
+          axiosClient.get('/owner/cars').catch(() => ({ data: [] })),
+          axiosClient.get('/owner/bookings').catch(() => ({ data: [] })),
         ]);
         const cars = Array.isArray(carsRes) ? carsRes : (carsRes?.data || []);
         const bookings = Array.isArray(bookingsRes) ? bookingsRes : (bookingsRes?.data || []);
         const completedOrApproved = bookings.filter(b => b.status === 'COMPLETED' || b.status === 'APPROVED');
         const grossRevenue = completedOrApproved.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
         const platformFee = grossRevenue * 0.15;
-        const netEarnings = grossRevenue * 0.85;
+        const netEarnings = grossRevenue - platformFee;
 
         // Group by car
         const carMap = {};
         cars.forEach(c => {
           carMap[c.id] = {
             carId: c.id,
-            carBrand: c.brandName || c.brand?.name || 'Vehicle',
-            carModel: c.name || c.model || 'Model',
-            licensePlate: c.registrationNumber || c.licensePlate || `ID: ${c.id}`,
-            bookingCount: 0,
+            brandName: c.brandName || c.brand?.name || 'Vehicle',
+            carName: c.name || c.model || 'Model',
+            registrationNumber: c.registrationNumber || c.licensePlate || `ID: ${c.id}`,
+            completedBookings: 0,
+            totalBookings: 0,
             grossRevenue: 0,
+            netEarnings: 0,
           };
         });
-        completedOrApproved.forEach(b => {
-          const cId = b.car?.id || b.carId;
+        bookings.forEach(b => {
+          const cId = b.carId || b.car?.id;
           if (cId && carMap[cId]) {
-            carMap[cId].bookingCount += 1;
-            carMap[cId].grossRevenue += (Number(b.totalPrice) || 0);
+            carMap[cId].totalBookings += 1;
+            if (b.status === 'COMPLETED') {
+              carMap[cId].completedBookings += 1;
+            }
+            if (b.status === 'COMPLETED' || b.status === 'APPROVED') {
+              carMap[cId].grossRevenue += (Number(b.totalPrice) || 0);
+              carMap[cId].netEarnings = carMap[cId].grossRevenue * 0.85;
+            }
           }
         });
 
+        const carList = Object.values(carMap).sort((a, b) => b.grossRevenue - a.grossRevenue);
         return {
           success: true,
           data: {
@@ -308,10 +317,9 @@ export const ownerApi = {
             platformFee,
             netEarnings,
             totalRevenue: grossRevenue,
-            monthlyRevenue: grossRevenue * 0.6,
-            weeklyRevenue: grossRevenue * 0.25,
-            carRevenues: Object.values(carMap),
-            perCarLedger: Object.values(carMap),
+            monthlyRevenue: grossRevenue,
+            weeklyRevenue: grossRevenue,
+            carRevenueList: carList,
           },
         };
       }
@@ -327,34 +335,37 @@ export const ownerApi = {
     } catch (err) {
       if (err.message && (err.message.includes('No static resource') || err.message.includes('404'))) {
         const [carsRes, bookingsRes] = await Promise.all([
-          axiosClient.get('/cars').catch(() => ({ data: [] })),
-          axiosClient.get('/bookings/my').catch(() => ({ data: [] })),
+          axiosClient.get('/owner/cars').catch(() => ({ data: [] })),
+          axiosClient.get('/owner/bookings').catch(() => ({ data: [] })),
         ]);
         const cars = Array.isArray(carsRes) ? carsRes : (carsRes?.data || []);
         const bookings = Array.isArray(bookingsRes) ? bookingsRes : (bookingsRes?.data || []);
         const approved = bookings.filter(b => b.status === 'APPROVED' || b.status === 'CONFIRMED').length;
         const completed = bookings.filter(b => b.status === 'COMPLETED').length;
         const pending = bookings.filter(b => b.status === 'PENDING').length;
-        const cancelled = bookings.filter(b => b.status === 'CANCELLED' || b.status === 'REJECTED').length;
+        const cancelled = bookings.filter(b => b.status === 'CANCELLED').length;
+        const rejected = bookings.filter(b => b.status === 'REJECTED').length;
         const total = bookings.length;
-        const totalRev = bookings.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+        const settled = approved + completed;
+        const totalRev = bookings
+          .filter(b => b.status === 'APPROVED' || b.status === 'COMPLETED')
+          .reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
 
         return {
           success: true,
           data: {
             utilizationRate: Math.min(100, Math.round((approved / Math.max(1, cars.length)) * 100)),
-            fleetUtilizationRate: Math.min(100, Math.round((approved / Math.max(1, cars.length)) * 100)),
-            approvalRate: total > 0 ? Math.round(((approved + completed) / total) * 100) : 100,
-            completionRate: total > 0 ? Math.round((completed / total) * 100) : 100,
-            avgBookingValue: total > 0 ? Math.round(totalRev / total) : 0,
+            approvalRate: total > 0 ? Math.round((settled / total) * 100) : 0,
+            completionRate: settled > 0 ? Math.round((completed / settled) * 100) : 0,
+            averageBookingValue: settled > 0 ? Math.round(totalRev / settled) : 0,
             totalBookings: total,
-            totalTrips: total,
             pendingBookings: pending,
             approvedBookings: approved,
             completedBookings: completed,
             cancelledBookings: cancelled,
-            mostRentedCarName: cars[0]?.name || 'Tesla Model 3 Long Range',
-            highestRevenueCarName: cars[1]?.name || 'BMW M4 Competition Coupe',
+            rejectedBookings: rejected,
+            mostRentedCar: cars[0]?.name || 'None',
+            highestRevenueCar: cars[0]?.name || 'None',
           },
         };
       }
@@ -480,26 +491,32 @@ export const adminApi = {
     } catch (err) {
       if (err.message && (err.message.includes('No static resource') || err.message.includes('404'))) {
         const [garagesRes, carsRes, bookingsRes] = await Promise.all([
-          axiosClient.get('/garages').catch(() => ({ data: [] })),
+          axiosClient.get('/admin/garages').catch(() => ({ data: [] })),
           axiosClient.get('/cars').catch(() => ({ data: [] })),
-          axiosClient.get('/bookings/my').catch(() => ({ data: [] })),
+          axiosClient.get('/admin/bookings').catch(() => ({ data: [] })),
         ]);
         const garages = Array.isArray(garagesRes) ? garagesRes : (garagesRes?.data || []);
         const cars = Array.isArray(carsRes) ? carsRes : (carsRes?.data || []);
         const bookings = Array.isArray(bookingsRes) ? bookingsRes : (bookingsRes?.data || []);
-        const totalRevenue = bookings.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+        const totalGrossRevenue = bookings
+          .filter(b => b.status === 'APPROVED' || b.status === 'COMPLETED')
+          .reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+        const platformCommissionEarnings = Number((totalGrossRevenue * 0.15).toFixed(2));
+        const partnerPayoutsTotal = Number((totalGrossRevenue - platformCommissionEarnings).toFixed(2));
         return {
           success: true,
           data: {
-            totalRevenue,
-            platformRevenue: totalRevenue * 0.15,
-            totalBookings: bookings.length,
-            averageBookingValue: bookings.length > 0 ? totalRevenue / bookings.length : 0,
-            utilizationRate: 45.5,
-            monthlyRevenue: [],
-            topGarages: garages.slice(0, 5),
-            bookingsByStatus: [],
-            topCars: cars.slice(0, 5),
+            totalGrossRevenue,
+            platformCommissionEarnings,
+            partnerPayoutsTotal,
+            totalBookingsCount: bookings.length,
+            totalVehiclesCount: cars.length,
+            totalGaragesCount: garages.length,
+            monthlyTrends: [],
+            bookingStatusDistribution: {},
+            fuelTypeDistribution: {},
+            transmissionDistribution: {},
+            cityGarageDistribution: {},
           },
         };
       }

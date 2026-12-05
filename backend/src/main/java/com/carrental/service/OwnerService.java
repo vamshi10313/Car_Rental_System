@@ -520,7 +520,11 @@ public class OwnerService {
         long cancelledBookings = bookingRepository.countByGarageOwnerIdAndStatus(owner.getId(), Booking.BookingStatus.CANCELLED);
         long rejectedBookings = bookingRepository.countByGarageOwnerIdAndStatus(owner.getId(), Booking.BookingStatus.REJECTED);
 
-        double utilizationRate = totalCars > 0 ? ((double) activeCars / totalCars) * 100 : 0.0;
+        LocalDate today = LocalDate.now();
+        long rentedCarsToday = cars.stream()
+                .filter(c -> c.getId() != null && bookingRepository.hasOverlappingBookings(c.getId(), today, today))
+                .count();
+        double utilizationRate = totalCars > 0 ? ((double) rentedCarsToday / totalCars) * 100 : 0.0;
         double approvalRate = totalBookings > 0 ? ((double) (approvedBookings + completedBookings) / totalBookings) * 100 : 0.0;
         double completionRate = (approvedBookings + completedBookings) > 0 ? ((double) completedBookings / (approvedBookings + completedBookings)) * 100 : 0.0;
 

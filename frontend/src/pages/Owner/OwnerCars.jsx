@@ -31,7 +31,7 @@ const INITIAL_FORM_STATE = {
 };
 
 export function OwnerCars() {
-  const { garage } = useOutletContext() || {};
+  const { garage, refreshLayout } = useOutletContext() || {};
   const isSuspended = garage?.status === 'SUSPENDED';
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -197,6 +197,7 @@ export function OwnerCars() {
       }
       handleCloseModal();
       fetchCars();
+      if (refreshLayout) refreshLayout();
     } catch (err) {
       console.error('Failed to save vehicle:', err);
       setFormError(err.message || 'Failed to save vehicle. Check all fields and try again.');
@@ -213,7 +214,7 @@ export function OwnerCars() {
       setCars(prev => prev.map(c => c.id === car.id ? { ...c, available: !c.available } : c));
     } catch (err) {
       console.error('Failed to toggle availability:', err);
-      showToast(err.response?.data?.message || 'Failed to update vehicle availability', 'error');
+      showToast(err.message || err.response?.data?.message || 'Failed to update vehicle availability', 'error');
     }
   };
 
@@ -235,9 +236,10 @@ export function OwnerCars() {
       showToast(message);
       setConfirmDialog({ isOpen: false, carId: null, carName: '', loading: false });
       fetchCars();
+      if (refreshLayout) refreshLayout();
     } catch (err) {
       console.error('Failed to delete/deactivate car:', err);
-      showToast(err.response?.data?.message || 'Failed to remove vehicle.', 'error');
+      showToast(err.message || err.response?.data?.message || 'Failed to remove vehicle.', 'error');
       setConfirmDialog(prev => ({ ...prev, loading: false }));
     }
   };

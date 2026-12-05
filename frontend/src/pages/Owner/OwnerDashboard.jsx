@@ -105,12 +105,48 @@ export const OwnerDashboard = () => {
   };
 
   if (loading) {
-    return (
+    const grossGmv = Number(
+    (revenue?.totalRevenue && Number(revenue.totalRevenue) > 0 ? revenue.totalRevenue : null) ??
+    (revenue?.grossRevenue && Number(revenue.grossRevenue) > 0 ? revenue.grossRevenue : null) ??
+    stats?.totalRevenue ??
+    stats?.grossRevenue ??
+    0
+  );
+  const platformFee = Number(
+    (revenue?.platformFee && Number(revenue.platformFee) > 0 ? revenue.platformFee : null) ??
+    (stats?.platformFee && Number(stats.platformFee) > 0 ? stats.platformFee : null) ??
+    (grossGmv * 0.15)
+  );
+  const netEarnings = Number(
+    (revenue?.netEarnings && Number(revenue.netEarnings) > 0 ? revenue.netEarnings : null) ??
+    (stats?.netEarnings && Number(stats.netEarnings) > 0 ? stats.netEarnings : null) ??
+    (grossGmv - platformFee)
+  );
+
+  return (
       <div className="min-h-[50vh] flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-purple-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
+
+  const grossGmv = Number(
+    (revenue?.totalRevenue && Number(revenue.totalRevenue) > 0 ? revenue.totalRevenue : null) ??
+    (revenue?.grossRevenue && Number(revenue.grossRevenue) > 0 ? revenue.grossRevenue : null) ??
+    stats?.totalRevenue ??
+    stats?.grossRevenue ??
+    0
+  );
+  const platformFee = Number(
+    (revenue?.platformFee && Number(revenue.platformFee) > 0 ? revenue.platformFee : null) ??
+    (stats?.platformFee && Number(stats.platformFee) > 0 ? stats.platformFee : null) ??
+    (grossGmv * 0.15)
+  );
+  const netEarnings = Number(
+    (revenue?.netEarnings && Number(revenue.netEarnings) > 0 ? revenue.netEarnings : null) ??
+    (stats?.netEarnings && Number(stats.netEarnings) > 0 ? stats.netEarnings : null) ??
+    (grossGmv - platformFee)
+  );
 
   return (
     <div className="space-y-6">
@@ -230,7 +266,7 @@ export const OwnerDashboard = () => {
             </span>
           </div>
           <p className="text-2xl font-extrabold text-emerald-400 font-mono">
-            ₹{revenue?.netEarnings || stats?.netEarnings || '0.00'}
+            ₹{netEarnings.toFixed(2)}
           </p>
           <p className="text-[11px] text-slate-400">After 15% platform fee</p>
         </div>
@@ -245,7 +281,7 @@ export const OwnerDashboard = () => {
           <div>
             <h4 className="text-sm font-bold text-white">DriveElite Direct Partner Settlement (85%)</h4>
             <p className="text-xs text-slate-400">
-              Gross GMV: <strong className="text-white">₹{revenue?.totalRevenue || stats?.totalRevenue || stats?.grossRevenue || '0.00'}</strong> • Platform Fee (15%): <strong className="text-rose-400">₹-{revenue?.platformFee || stats?.platformFee || '0.00'}</strong>
+              Gross GMV: <strong className="text-white">₹{grossGmv.toFixed(2)}</strong> • Platform Fee (15%): <strong className="text-rose-400">₹-{platformFee.toFixed(2)}</strong>
             </p>
           </div>
         </div>
