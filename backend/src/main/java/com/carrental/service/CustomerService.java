@@ -211,9 +211,10 @@ public class CustomerService {
         }
 
         if (car.getGarage() == null || car.getGarage().getStatus() != Garage.GarageStatus.APPROVED) {
-            return new AvailabilityCheckResponse(false,
-                    "The garage hosting this vehicle is currently pending verification.", 0, car.getPricePerDay(),
-                    BigDecimal.ZERO);
+            String reason = (car.getGarage() != null && car.getGarage().getStatus() == Garage.GarageStatus.SUSPENDED)
+                    ? "The garage hosting this vehicle is currently suspended."
+                    : "The garage hosting this vehicle is currently pending verification.";
+            return new AvailabilityCheckResponse(false, reason, 0, car.getPricePerDay(), BigDecimal.ZERO);
         }
 
         LocalDate today = LocalDate.now();
@@ -258,7 +259,10 @@ public class CustomerService {
         }
 
         if (car.getGarage() == null || car.getGarage().getStatus() != Garage.GarageStatus.APPROVED) {
-            throw new BadRequestException("Vehicle belongs to an unverified rental shop.");
+            String msg = (car.getGarage() != null && car.getGarage().getStatus() == Garage.GarageStatus.SUSPENDED)
+                    ? "This rental garage is currently suspended and cannot accept new bookings."
+                    : "Vehicle belongs to an unverified rental shop.";
+            throw new BadRequestException(msg);
         }
 
         LocalDate today = LocalDate.now();

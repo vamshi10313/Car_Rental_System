@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import {
   CalendarCheck, Clock, CheckCircle2, XCircle, AlertTriangle,
   Search, Filter, Phone, Mail, MapPin, Calendar, DollarSign,
@@ -17,6 +18,8 @@ const STATUS_TABS = [
 ];
 
 export function OwnerBookings() {
+  const { garage } = useOutletContext() || {};
+  const isSuspended = garage?.status === 'SUSPENDED';
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -446,7 +449,9 @@ export function OwnerBookings() {
                       <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={(e) => handleTriggerAction('APPROVE', b, e)}
-                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow transition"
+                          disabled={isSuspended}
+                          title={isSuspended ? 'Suspended garages cannot approve bookings' : 'Approve booking'}
+                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold shadow transition"
                         >
                           Approve
                         </button>
@@ -592,7 +597,9 @@ export function OwnerBookings() {
                             </button>
                             <button
                               onClick={(e) => handleTriggerAction('APPROVE', b, e)}
-                              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-emerald-600/20 transition"
+                              disabled={isSuspended}
+                              title={isSuspended ? 'Suspended garages cannot approve bookings' : 'Approve Reservation'}
+                              className="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-semibold shadow-lg shadow-emerald-600/20 transition"
                             >
                               Approve Reservation
                             </button>

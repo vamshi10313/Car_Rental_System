@@ -43,7 +43,10 @@ public class BookingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Car not found with id: " + request.getCarId()));
 
         if (car.getGarage() == null || car.getGarage().getStatus() != Garage.GarageStatus.APPROVED) {
-            throw new BadRequestException("Cannot book vehicle from an unverified or pending garage.");
+            String msg = (car.getGarage() != null && car.getGarage().getStatus() == Garage.GarageStatus.SUSPENDED)
+                    ? "This rental garage is currently suspended and cannot accept bookings."
+                    : "Cannot book vehicle from an unverified or pending garage.";
+            throw new BadRequestException(msg);
         }
 
         if (!Boolean.TRUE.equals(car.getAvailable())) {

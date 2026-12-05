@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import {
   Car, Plus, Search, Filter, Edit2, Trash2, CheckCircle2,
   XCircle, Fuel, Gauge, DollarSign, Calendar, Eye,
@@ -30,6 +31,8 @@ const INITIAL_FORM_STATE = {
 };
 
 export function OwnerCars() {
+  const { garage } = useOutletContext() || {};
+  const isSuspended = garage?.status === 'SUSPENDED';
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -279,7 +282,9 @@ export function OwnerCars() {
 
           <button
             onClick={handleOpenAddModal}
-            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition transform active:scale-95"
+            disabled={isSuspended}
+            title={isSuspended ? 'Suspended garages cannot add vehicles' : 'Add Vehicle'}
+            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium rounded-xl shadow-lg shadow-indigo-600/20 transition transform active:scale-95"
           >
             <Plus className="w-4 h-4" />
             <span>Add Vehicle</span>
@@ -519,7 +524,8 @@ export function OwnerCars() {
                   {/* Availability Toggle */}
                   <button
                     onClick={() => handleToggleAvailability(car)}
-                    className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 border ${
+                    disabled={isSuspended}
+                    className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 border disabled:opacity-40 disabled:cursor-not-allowed ${
                       car.available
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
                         : 'bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border-emerald-500/30'
@@ -531,8 +537,9 @@ export function OwnerCars() {
                   {/* Edit Button */}
                   <button
                     onClick={() => handleOpenEditModal(car)}
-                    className="p-2 bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-xl transition"
-                    title="Edit vehicle details"
+                    disabled={isSuspended}
+                    className="p-2 bg-indigo-600/10 hover:bg-indigo-600/20 disabled:opacity-40 disabled:cursor-not-allowed text-indigo-400 border border-indigo-500/20 rounded-xl transition"
+                    title={isSuspended ? 'Disabled while garage is suspended' : 'Edit vehicle details'}
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
@@ -540,8 +547,9 @@ export function OwnerCars() {
                   {/* Delete / Safe Deactivate Button */}
                   <button
                     onClick={() => handleDeleteClick(car)}
-                    className="p-2 bg-rose-600/10 hover:bg-rose-600/20 text-rose-400 border border-rose-500/20 rounded-xl transition"
-                    title="Remove or safely deactivate vehicle"
+                    disabled={isSuspended}
+                    className="p-2 bg-rose-600/10 hover:bg-rose-600/20 disabled:opacity-40 disabled:cursor-not-allowed text-rose-400 border border-rose-500/20 rounded-xl transition"
+                    title={isSuspended ? 'Disabled while garage is suspended' : 'Remove or safely deactivate vehicle'}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

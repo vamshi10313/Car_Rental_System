@@ -61,6 +61,13 @@ export const OwnerLayout = () => {
         </span>
       );
     }
+    if (status === 'SUSPENDED') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+          <AlertCircle className="w-3.5 h-3.5" /> Garage Suspended
+        </span>
+      );
+    }
     if (status === 'REJECTED') {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
@@ -109,16 +116,18 @@ export const OwnerLayout = () => {
             </div>
           </div>
 
-          {/* Right: Actions, Notifications & Profile */}
+          {/* Right: Actions, Notifications */}
           <div className="flex items-center gap-3">
-            <NavLink
-              to="/owner/cars"
-              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white flex items-center gap-1.5 shadow-md shadow-purple-600/20 transition-all"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Manage Fleet</span>
-              <span className="sm:hidden">Cars</span>
-            </NavLink>
+            {garage?.status !== 'SUSPENDED' && (
+              <NavLink
+                to="/owner/cars"
+                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white flex items-center gap-1.5 shadow-md shadow-purple-600/20 transition-all"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Manage Fleet</span>
+                <span className="sm:hidden">Cars</span>
+              </NavLink>
+            )}
 
             {stats?.pendingBookings > 0 && (
               <NavLink
@@ -135,6 +144,17 @@ export const OwnerLayout = () => {
 
         {/* Dynamic Nested Page Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+          {garage?.status === 'SUSPENDED' && (
+            <div className="p-4 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-rose-200 flex items-start gap-3 shadow-lg">
+              <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+              <div className="text-xs space-y-0.5">
+                <p className="font-bold text-rose-300 uppercase tracking-wider">Garage Account Suspended</p>
+                <p className="text-rose-200/90">
+                  Your garage has been suspended by platform administration. Your vehicles are hidden from customers, and adding/editing fleet vehicles or approving new bookings is disabled until an administrator restores your garage.
+                </p>
+              </div>
+            </div>
+          )}
           <Outlet context={{ garage, stats, refreshLayout: fetchLayoutData }} />
         </main>
       </div>

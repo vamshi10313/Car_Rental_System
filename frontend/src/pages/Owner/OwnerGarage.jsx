@@ -111,6 +111,13 @@ export const OwnerGarage = () => {
         </span>
       );
     }
+    if (status === 'SUSPENDED') {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+          <AlertCircle className="w-4 h-4" /> SUSPENDED BY ADMIN
+        </span>
+      );
+    }
     if (status === 'REJECTED') {
       return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
@@ -176,7 +183,9 @@ export const OwnerGarage = () => {
 
           <button
             onClick={() => setShowEditModal(true)}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white flex items-center gap-2 shadow-lg shadow-purple-600/20 transition-all self-start sm:self-auto"
+            disabled={garage?.status === 'SUSPENDED'}
+            title={garage?.status === 'SUSPENDED' ? 'Suspended garages cannot edit profile details' : 'Edit Garage Details'}
+            className="px-4 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center gap-2 shadow-lg shadow-purple-600/20 transition-all self-start sm:self-auto"
           >
             <Edit2 className="w-3.5 h-3.5" />
             <span>Edit Garage Details</span>
@@ -184,6 +193,17 @@ export const OwnerGarage = () => {
         </div>
 
         {/* Verification Status Explanation Alert */}
+        {garage?.status === 'SUSPENDED' && (
+          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 flex items-start gap-3">
+            <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-rose-300">Garage Suspended by Platform Administration</p>
+              <p className="text-rose-200/80 mt-0.5">
+                Your rental shop is currently <strong>SUSPENDED</strong>. Your vehicles have been removed from customer search and new bookings or fleet modifications are blocked until an administrator re-approves your garage.
+              </p>
+            </div>
+          </div>
+        )}
         {garage?.status === 'PENDING' && (
           <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-3">
             <Info className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />

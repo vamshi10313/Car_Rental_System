@@ -49,6 +49,9 @@ public class GarageService {
     public GarageDto getGarageById(Long id) {
         Garage garage = garageRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Garage not found with id: " + id));
+        if (garage.getStatus() != Garage.GarageStatus.APPROVED) {
+            throw new ResourceNotFoundException("Garage not found or not currently active.");
+        }
         int carCount = carRepository.findByGarageId(garage.getId()).size();
         return GarageDto.fromEntity(garage, carCount);
     }
@@ -102,6 +105,10 @@ public class GarageService {
                     g.setStatus(Garage.GarageStatus.PENDING); // New garage registrations start as PENDING
                     return g;
                 });
+
+        if (garage.getStatus() == Garage.GarageStatus.SUSPENDED) {
+            throw new BadRequestException("Your garage is currently suspended by platform administration and cannot be modified.");
+        }
 
         garage.setName(request.getName());
         garage.setDescription(request.getDescription());

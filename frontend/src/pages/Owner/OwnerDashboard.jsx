@@ -22,6 +22,7 @@ import { ConfirmDialog } from '../../components/owner/ConfirmDialog';
 
 export const OwnerDashboard = () => {
   const { garage, refreshLayout } = useOutletContext() || {};
+  const isSuspended = garage?.status === 'SUSPENDED';
   const [stats, setStats] = useState(null);
   const [revenue, setRevenue] = useState(null);
   const [recentBookings, setRecentBookings] = useState([]);
@@ -146,6 +147,14 @@ export const OwnerDashboard = () => {
               <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" /> Verified Shop
               </span>
+            ) : garage?.status === 'SUSPENDED' ? (
+              <span className="text-xs text-rose-400 font-semibold flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" /> Garage Suspended
+              </span>
+            ) : garage?.status === 'REJECTED' ? (
+              <span className="text-xs text-rose-400 font-semibold flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" /> Verification Rejected
+              </span>
             ) : (
               <span className="text-xs text-amber-400 font-semibold flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" /> Verification Pending
@@ -161,12 +170,14 @@ export const OwnerDashboard = () => {
         </div>
 
         <div className="flex items-center gap-3 z-10 self-stretch sm:self-auto">
-          <NavLink
-            to="/owner/cars"
-            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center gap-2 shadow-lg shadow-purple-600/30 transition-all"
-          >
-            <Plus className="w-4 h-4" /> Add Vehicle
-          </NavLink>
+          {!isSuspended && (
+            <NavLink
+              to="/owner/cars"
+              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center gap-2 shadow-lg shadow-purple-600/30 transition-all"
+            >
+              <Plus className="w-4 h-4" /> Add Vehicle
+            </NavLink>
+          )}
           <NavLink
             to="/owner/garage"
             className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors flex items-center gap-1.5"
@@ -311,8 +322,10 @@ export const OwnerDashboard = () => {
                     {b.status === 'PENDING' && (
                       <div className="flex items-center gap-1.5">
                         <button
+                          disabled={isSuspended}
+                          title={isSuspended ? 'Suspended garages cannot approve bookings' : 'Approve booking'}
                           onClick={() => setConfirmAction({ type: 'approve', bookingId: b.id, carName: b.carName })}
-                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm"
+                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm"
                         >
                           Accept
                         </button>

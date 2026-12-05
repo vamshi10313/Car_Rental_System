@@ -58,6 +58,13 @@ public class OwnerService {
                 .orElseThrow(() -> new ResourceNotFoundException("Owner not found with email: " + ownerEmail));
     }
 
+    private void requireNotSuspended(Garage garage, String actionDescription) {
+        if (garage != null && garage.getStatus() == Garage.GarageStatus.SUSPENDED) {
+            throw new BadRequestException(
+                    "Your garage is currently suspended by platform administration. You cannot " + actionDescription + ".");
+        }
+    }
+
     // ==========================================
     // 1. GARAGE MANAGEMENT
     // ==========================================
@@ -111,6 +118,7 @@ public class OwnerService {
 
         Garage garage = garageRepository.findFirstByOwnerId(owner.getId())
                 .orElseThrow(() -> new BadRequestException("You must register a garage before adding cars to your fleet."));
+        requireNotSuspended(garage, "add vehicles");
 
         Brand brand = null;
         if (dto.getBrandId() != null) {
@@ -162,6 +170,7 @@ public class OwnerService {
         if (car.getGarage() == null || !car.getGarage().getOwner().getId().equals(owner.getId())) {
             throw new BadRequestException("You are not authorized to edit this car.");
         }
+        requireNotSuspended(car.getGarage(), "edit vehicles");
 
         Brand brand = car.getBrand();
         if (dto.getBrandId() != null) {
@@ -208,6 +217,7 @@ public class OwnerService {
         if (car.getGarage() == null || !car.getGarage().getOwner().getId().equals(owner.getId())) {
             throw new BadRequestException("You are not authorized to modify this car.");
         }
+        requireNotSuspended(car.getGarage(), "change vehicle availability");
 
         car.setAvailable(!Boolean.TRUE.equals(car.getAvailable()));
         Car updated = carRepository.save(car);
@@ -224,6 +234,7 @@ public class OwnerService {
         if (car.getGarage() == null || !car.getGarage().getOwner().getId().equals(owner.getId())) {
             throw new BadRequestException("You are not authorized to delete this car.");
         }
+        requireNotSuspended(car.getGarage(), "delete vehicles");
 
         long bookingCount = bookingRepository.countByCarId(carId);
         if (bookingCount > 0) {
@@ -283,6 +294,7 @@ public class OwnerService {
         if (booking.getGarage() == null || !booking.getGarage().getOwner().getId().equals(owner.getId())) {
             throw new BadRequestException("You are not authorized to approve this booking.");
         }
+        requireNotSuspended(booking.getGarage(), "approve booking requests");
 
         if (booking.getStatus() != Booking.BookingStatus.PENDING) {
             throw new BadRequestException("Only bookings in PENDING status can be approved. Current status: " + booking.getStatus());

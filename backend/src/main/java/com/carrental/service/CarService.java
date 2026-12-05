@@ -48,6 +48,11 @@ public class CarService {
     }
 
     public List<CarDto> getCarsByGarageId(Long garageId) {
+        com.carrental.entity.Garage garage = garageRepository.findById(garageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Garage not found with id: " + garageId));
+        if (garage.getStatus() != com.carrental.entity.Garage.GarageStatus.APPROVED) {
+            throw new ResourceNotFoundException("Garage is not currently active.");
+        }
         return carRepository.findByGarageId(garageId).stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
@@ -55,6 +60,7 @@ public class CarService {
 
     public List<CarDto> getFeaturedCars() {
         return carRepository.findByAvailableTrue().stream()
+                .filter(c -> c.getGarage() != null && c.getGarage().getStatus() == com.carrental.entity.Garage.GarageStatus.APPROVED)
                 .map(this::mapToDto)
                 .filter(dto -> Boolean.TRUE.equals(dto.getAvailable()))
                 .limit(6)
