@@ -10,7 +10,6 @@ import {
   MapPin,
   ArrowRight,
   AlertCircle,
-  ShieldCheck,
   Building2,
   UserCheck,
 } from 'lucide-react';
@@ -74,10 +73,10 @@ export const Register = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* 3-Role Account Selector */}
+          {/* 2-Role Account Selector */}
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">Select Account Type</label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setFormData({ ...formData, role: 'ROLE_CUSTOMER' })}
@@ -103,30 +102,11 @@ export const Register = () => {
                 <Building2 className="w-5 h-5 text-purple-400" />
                 <span>Garage Owner</span>
               </button>
-
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, role: 'ROLE_ADMIN' })}
-                className={`p-3 rounded-2xl border text-xs font-semibold flex flex-col items-center justify-center gap-1.5 transition-all text-center ${
-                  formData.role === 'ROLE_ADMIN'
-                    ? 'bg-amber-500/20 border-amber-500 text-amber-300 shadow-lg shadow-amber-500/10'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
-                }`}
-              >
-                <ShieldCheck className="w-5 h-5 text-amber-400" />
-                <span>Admin</span>
-              </button>
             </div>
 
             {formData.role === 'ROLE_GARAGE_OWNER' && (
               <p className="mt-2 text-[11px] text-purple-300/90 bg-purple-500/10 border border-purple-500/20 rounded-xl px-3 py-2">
                 🏪 <strong>Garage Owner Portal:</strong> Register your rental shop, list your cars, accept/reject booking requests, and manage earnings.
-              </p>
-            )}
-
-            {formData.role === 'ROLE_ADMIN' && (
-              <p className="mt-2 text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
-                🛡️ <strong>Platform Admin:</strong> Approve/reject garage applications, manage global fleet & bookings, and oversee platform operations.
               </p>
             )}
           </div>
@@ -173,13 +153,17 @@ export const Register = () => {
                 type="password"
                 name="password"
                 required
-                minLength={6}
+                minLength={8}
+                maxLength={72}
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="Minimum 6 characters"
+                placeholder="8+ chars (uppercase, lowercase, number)"
                 className="w-full pl-10 pr-4 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
               />
             </div>
+            <p className="mt-1 text-[10px] text-slate-500">
+              Minimum 8 characters with uppercase, lowercase, and at least one number.
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-2">

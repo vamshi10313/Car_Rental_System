@@ -32,8 +32,8 @@ export function OwnerProfile() {
     setError(null);
     try {
       const [profileRes, garageRes] = await Promise.all([
-        ownerApi.getMyProfile(),
-        ownerApi.getMyGarage().catch(() => ({ data: null }))
+        ownerApi.getProfile(),
+        ownerApi.getGarage().catch(() => ({ data: null }))
       ]);
       const data = profileRes?.data !== undefined ? profileRes.data : profileRes || {};
       setProfile(data);
@@ -60,7 +60,7 @@ export function OwnerProfile() {
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await ownerApi.updateMyProfile({
+      const res = await ownerApi.updateProfile({
         name: formData.name.trim(),
         phone: formData.phone.trim(),
         address: formData.address.trim()

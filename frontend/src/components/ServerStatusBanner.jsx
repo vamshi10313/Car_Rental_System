@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Zap, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 export const ServerStatusBanner = () => {
   const [isWakingUp, setIsWakingUp] = useState(false);

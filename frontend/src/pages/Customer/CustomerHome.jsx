@@ -9,7 +9,7 @@ import { customerApi, garageApi } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 
 export function CustomerHome() {
-  const { user } = useAuth();
+  const { user, selectedCity } = useAuth();
   const navigate = useNavigate();
 
   const [dashboardData, setDashboardData] = useState(null);
@@ -18,7 +18,11 @@ export function CustomerHome() {
   const [error, setError] = useState(null);
 
   // Quick Search state
-  const [searchCity, setSearchCity] = useState('All Cities');
+  const [searchCity, setSearchCity] = useState(selectedCity || 'All Cities');
+
+  useEffect(() => {
+    setSearchCity(selectedCity || 'All Cities');
+  }, [selectedCity]);
   const [fromDate, setFromDate] = useState(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -204,8 +208,31 @@ export function CustomerHome() {
         </div>
       </section>
 
+      {/* Error / Loading Feedback */}
+      {error && (
+        <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={fetchDashboard}
+              className="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-semibold transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* Customer Quick KPI Row */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        {loading && !dashboardData ? (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-pulse">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-28 bg-slate-900/60 border border-slate-800 rounded-2xl" />
+            ))}
+          </div>
+        ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Link
             to="/customer/upcoming"
@@ -255,6 +282,7 @@ export function CustomerHome() {
             <span className="text-[11px] text-slate-400 mt-1 block">Quick access wishlist</span>
           </Link>
         </div>
+        )}
       </section>
 
       {/* Recent Bookings Section */}

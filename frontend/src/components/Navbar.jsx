@@ -18,6 +18,8 @@ import {
   Users,
   KeyRound,
   BarChart3,
+  CreditCard,
+  MessageSquareWarning,
 } from 'lucide-react';
 
 export const Navbar = () => {
@@ -174,7 +176,7 @@ export const Navbar = () => {
           </div>
 
           {/* Desktop Navigation Links — Strictly Separated by Role */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {/* 1. ROLE_ADMIN Navigation */}
             {isAdmin && (
               <>
@@ -248,6 +250,42 @@ export const Navbar = () => {
                 >
                   <Sparkles className="w-4 h-4 text-amber-400" />
                   Brands
+                </Link>
+
+                <Link
+                  to="/admin/cities"
+                  className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                    isActive('/admin/cities')
+                      ? 'text-amber-300 bg-amber-500/20 border border-amber-500/30'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                >
+                  <MapPin className="w-4 h-4 text-rose-400" />
+                  Cities
+                </Link>
+
+                <Link
+                  to="/admin/payments"
+                  className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                    isActive('/admin/payments')
+                      ? 'text-amber-300 bg-amber-500/20 border border-amber-500/30'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                >
+                  <CreditCard className="w-4 h-4 text-emerald-400" />
+                  Payments
+                </Link>
+
+                <Link
+                  to="/admin/complaints"
+                  className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                    isActive('/admin/complaints')
+                      ? 'text-amber-300 bg-amber-500/20 border border-amber-500/30'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                  }`}
+                >
+                  <MessageSquareWarning className="w-4 h-4 text-amber-400" />
+                  Support
                 </Link>
 
                 <Link
@@ -388,7 +426,7 @@ export const Navbar = () => {
           </nav>
 
           {/* Desktop Right Side / User Profile & Auth Actions */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden xl:flex items-center gap-3">
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
                 <Link
@@ -442,7 +480,7 @@ export const Navbar = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex xl:hidden items-center gap-2">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none"
@@ -455,7 +493,7 @@ export const Navbar = () => {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-800 bg-slate-950/98 px-4 pt-3 pb-6 space-y-3">
+        <div className="xl:hidden border-b border-slate-800 bg-slate-950/98 px-4 pt-3 pb-6 space-y-3 max-h-[calc(100vh-4rem)] overflow-y-auto">
           {/* Mobile Location Selector (Only for public/customer) */}
           {!isAdmin && !isOwner && (
             <div className="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
@@ -522,6 +560,27 @@ export const Navbar = () => {
                 className="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800"
               >
                 Car Brands
+              </Link>
+              <Link
+                to="/admin/cities"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800"
+              >
+                Supported Cities
+              </Link>
+              <Link
+                to="/admin/payments"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800"
+              >
+                Payments & Refunds
+              </Link>
+              <Link
+                to="/admin/complaints"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-800"
+              >
+                Complaints & Reviews
               </Link>
               <Link
                 to="/admin/analytics"

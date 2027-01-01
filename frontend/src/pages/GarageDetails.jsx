@@ -20,30 +20,33 @@ export const GarageDetails = () => {
   const [garage, setGarage] = useState(null);
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [selectedCarForBooking, setSelectedCarForBooking] = useState(null);
 
-  useEffect(() => {
-    const fetchGarageAndCars = async () => {
-      setLoading(true);
-      try {
-        const [garageRes, carsRes] = await Promise.all([
-          garageApi.getGarageById(id),
-          garageApi.getGarageCars(id),
-        ]);
+  const fetchGarageAndCars = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [garageRes, carsRes] = await Promise.all([
+        garageApi.getGarageById(id),
+        garageApi.getGarageCars(id),
+      ]);
 
-        if (garageRes.success && garageRes.data) {
-          setGarage(garageRes.data);
-        }
-        if (carsRes.success && carsRes.data) {
-          setCars(carsRes.data);
-        }
-      } catch (err) {
-        console.error('Failed to load garage details:', err);
-      } finally {
-        setLoading(false);
+      if (garageRes.success && garageRes.data) {
+        setGarage(garageRes.data);
       }
-    };
+      if (carsRes.success && carsRes.data) {
+        setCars(carsRes.data);
+      }
+    } catch (err) {
+      console.error('Failed to load garage details:', err);
+      setError(err.message || 'Unable to load garage details right now.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     if (id) {
       fetchGarageAndCars();
     }
@@ -60,11 +63,22 @@ export const GarageDetails = () => {
   if (!garage) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-2xl font-bold text-white">Garage Not Found</h2>
-        <p className="text-sm text-slate-400">The requested rental garage could not be found or has not been approved yet.</p>
-        <Link to="/garages" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold">
-          <ArrowLeft className="w-4 h-4" /> Back to Garages
-        </Link>
+        <h2 className="text-2xl font-bold text-white">{error ? 'Failed to Load Garage' : 'Garage Not Found'}</h2>
+        <p className="text-sm text-slate-400">{error || 'The requested rental garage could not be found or has not been approved yet.'}</p>
+        <div className="flex items-center justify-center gap-3">
+          {error && (
+            <button
+              type="button"
+              onClick={fetchGarageAndCars}
+              className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold hover:bg-cyan-400 transition-colors"
+            >
+              Retry
+            </button>
+          )}
+          <Link to="/garages" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold">
+            <ArrowLeft className="w-4 h-4" /> Back to Garages
+          </Link>
+        </div>
       </div>
     );
   }

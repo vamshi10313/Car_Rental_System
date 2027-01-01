@@ -102,16 +102,16 @@ export const AdminProfile = () => {
                   <span>Backend Server</span>
                 </div>
                 <p className="font-bold text-white">Spring Boot 3 (Java 21)</p>
-                <p className="text-[10px] text-emerald-400">REST API Gateway Online</p>
+                <p className="text-[10px] text-emerald-400">Microservices via API Gateway</p>
               </div>
 
               <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 space-y-1">
                 <div className="flex items-center gap-1.5 text-slate-400">
                   <Database className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Database Engine</span>
+                  <span>Database Architecture</span>
                 </div>
-                <p className="font-bold text-white">MySQL (TiDB Serverless)</p>
-                <p className="text-[10px] text-emerald-400">JPA / Hibernate Connected</p>
+                <p className="font-bold text-white">MySQL 8.4 (Per-Service)</p>
+                <p className="text-[10px] text-emerald-400">Isolated Schemas via JPA</p>
               </div>
             </div>
           </div>

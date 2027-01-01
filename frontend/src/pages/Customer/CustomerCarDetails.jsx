@@ -3,18 +3,19 @@ import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Car, Calendar, MapPin, Fuel, Gauge, Users, ShieldCheck, Heart,
   ArrowLeft, Clock, CheckCircle2, AlertCircle, Sparkles, Building2,
-  Phone, Mail, FileText, ChevronRight, DollarSign, Info
+  Phone, Mail, FileText, ChevronRight, DollarSign, Info, Star
 } from 'lucide-react';
-import { customerApi } from '../../api';
+import { customerApi, carApi } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 
 export function CustomerCarDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isCustomer } = useAuth();
 
   const [car, setCar] = useState(null);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -38,13 +39,15 @@ export function CustomerCarDetails() {
     setLoading(true);
     setError(null);
     try {
-      const [carRes, favRes] = await Promise.all([
+      const [carRes, favRes, reviewsRes] = await Promise.all([
         customerApi.getCarDetails(id),
-        customerApi.getFavorites().catch(() => ({ data: [] }))
+        isAuthenticated && isCustomer ? customerApi.getFavorites().catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+        carApi.getCarReviews(id).catch(() => ({ data: [] }))
       ]);
 
       const carData = carRes?.data !== undefined ? carRes.data : carRes;
       setCar(carData);
+      setReviews(Array.isArray(reviewsRes?.data) ? reviewsRes.data : (Array.isArray(reviewsRes) ? reviewsRes : []));
 
       const favList = Array.isArray(favRes) ? favRes : (favRes?.data || []);
       const isFav = favList.some((f) => String(f.carId || f.id || f.car?.id) === String(id));
@@ -80,9 +83,7 @@ export function CustomerCarDetails() {
       const res = await customerApi.checkAvailability({
         carId: Number(id),
         fromDate: fromDate,
-        toDate: toDate,
-        startDate: fromDate,
-        endDate: toDate
+        toDate: toDate
       });
       const result = res?.data !== undefined ? res.data : res;
       setAvailabilityResult(result);
@@ -95,7 +96,13 @@ export function CustomerCarDetails() {
   };
 
   useEffect(() => {
-    if (fromDate && toDate && car) {
+    if (!car) return;
+    if (fromDate && toDate) {
+      if (toDate < fromDate) {
+        setAvailabilityResult(null);
+        setBookingError('Return date must be equal to or after pickup date.');
+        return;
+      }
       handleCheckAvailability();
     } else {
       setAvailabilityResult(null);
@@ -136,10 +143,17 @@ export function CustomerCarDetails() {
     : (car ? (days * (car.pricePerDay || 0)) : 0);
 
   // Handle Booking Creation
+  const todayStr = new Date().toISOString().split('T')[0];
+  const isInvalidDates = !fromDate || !toDate || fromDate < todayStr || toDate < fromDate;
+
   const handleCreateBooking = async (e) => {
     e.preventDefault();
-    if (!fromDate || !toDate) {
-      setBookingError('Please select your rental dates.');
+    if (!car?.available) {
+      setBookingError('This vehicle is currently marked as unavailable.');
+      return;
+    }
+    if (isInvalidDates) {
+      setBookingError('Please select valid pickup and return dates (today or later).');
       return;
     }
     if (availabilityResult && !availabilityResult.available) {
@@ -154,8 +168,6 @@ export function CustomerCarDetails() {
         carId: Number(id),
         fromDate: fromDate,
         toDate: toDate,
-        startDate: fromDate,
-        endDate: toDate,
         pickupLocation: car.garage?.address || car.garageAddress || undefined,
         returnLocation: car.garage?.address || car.garageAddress || undefined,
         notes: specialNotes.trim() || undefined
@@ -249,7 +261,7 @@ export function CustomerCarDetails() {
                 </div>
 
                 {/* Favorite Button — only for authenticated customers */}
-                {isAuthenticated && (
+                {isAuthenticated && isCustomer && (
                   <button
                     onClick={handleToggleFavorite}
                     className={`absolute top-4 right-4 p-3 rounded-2xl backdrop-blur-md transition-all ${
@@ -356,10 +368,10 @@ export function CustomerCarDetails() {
                     </div>
                   </div>
 
-                  {car.garage?.phone && (
+                  {(car.garage?.phone || car.garagePhone) && (
                     <div className="flex items-center gap-2">
                       <a
-                        href={`tel:${car.garage.phone}`}
+                        href={`tel:${car.garage?.phone || car.garagePhone}`}
                         className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition-colors"
                       >
                         <Phone className="w-3.5 h-3.5 text-sky-400" /> Contact Host
@@ -369,6 +381,34 @@ export function CustomerCarDetails() {
                 </div>
               </div>
             )}
+
+            {/* Verified Customer Reviews */}
+            <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4 backdrop-blur-xl">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                  <h2 className="text-base font-bold text-white">Customer Reviews</h2>
+                </div>
+                <span className="text-xs text-slate-400 font-semibold">{reviews.length} verified review(s)</span>
+              </div>
+              {reviews.length === 0 ? (
+                <p className="text-xs text-slate-500">No public customer reviews for this vehicle yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {reviews.map((r) => (
+                    <div key={r.id} className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-white">{r.userName || r.customerName || 'Verified Customer'}</span>
+                        <span className="inline-flex items-center gap-1 text-amber-400 font-bold">
+                          <Star className="w-3.5 h-3.5 fill-amber-400" /> {r.rating}/5
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300">{r.comment}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right Column: Live Rental Booking & Availability Calculator */}
@@ -408,6 +448,15 @@ export function CustomerCarDetails() {
                   <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1.5">
                     <Info className="w-3.5 h-3.5" />
                     No charge until the garage owner confirms.
+                  </p>
+                </div>
+              ) : !isCustomer ? (
+                <div className="p-6 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center space-y-2">
+                  <p className="text-sm font-bold text-amber-300">
+                    {user?.role === 'ROLE_ADMIN' ? 'Administrator Oversight Mode' : 'Garage Owner Account'}
+                  </p>
+                  <p className="text-xs text-slate-300">
+                    Only Customer accounts can reserve vehicles. Use a Customer account to place bookings.
                   </p>
                 </div>
               ) : (
@@ -523,7 +572,7 @@ export function CustomerCarDetails() {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={bookingLoading || (availabilityResult && !availabilityResult.available)}
+                  disabled={bookingLoading || !car.available || isInvalidDates || (availabilityResult && !availabilityResult.available)}
                   className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-xl shadow-sky-500/25 transition-all flex items-center justify-center gap-2 hover:scale-[1.01]"
                 >
                   {bookingLoading ? (
@@ -531,6 +580,8 @@ export function CustomerCarDetails() {
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       <span>Submitting Request...</span>
                     </>
+                  ) : !car.available ? (
+                    <span>Currently Unavailable</span>
                   ) : (
                     <>
                       <span>Request Booking</span>

@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   Calendar, Clock, CheckCircle2, XCircle, AlertCircle, MapPin,
   Car, CreditCard, ArrowLeft, Printer, ShieldCheck, Phone,
-  Building2, ChevronRight, DollarSign, FileText, Info
+  Building2, ChevronRight, DollarSign, FileText, Info, RotateCcw
 } from 'lucide-react';
 import { customerApi } from '../../api';
 
@@ -14,6 +14,7 @@ export function BookingDetails() {
   const [booking, setBooking] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [showPayModal, setShowPayModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -46,12 +47,13 @@ export function BookingDetails() {
 
   const handleCancel = async () => {
     setActionLoading(true);
+    setActionError('');
     try {
       await customerApi.cancelBooking(id);
       setShowCancelModal(false);
       fetchBooking();
     } catch (err) {
-      alert(err.message || 'Failed to cancel reservation.');
+      setActionError(err.message || 'Failed to cancel reservation.');
     } finally {
       setActionLoading(false);
     }
@@ -60,12 +62,13 @@ export function BookingDetails() {
   const handlePay = async (e) => {
     e.preventDefault();
     setActionLoading(true);
+    setActionError('');
     try {
       await customerApi.payBooking(id);
       setShowPayModal(false);
       fetchBooking();
     } catch (err) {
-      alert(err.message || 'Payment simulation failed.');
+      setActionError(err.message || 'Payment simulation failed.');
     } finally {
       setActionLoading(false);
     }
@@ -234,6 +237,10 @@ export function BookingDetails() {
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                   <CreditCard className="w-4 h-4" /> PAID IN FULL
                 </span>
+              ) : (booking.paymentStatus || '').toUpperCase() === 'REFUNDED' ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                  <RotateCcw className="w-4 h-4" /> REFUNDED
+                </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
                   UNPAID
@@ -331,6 +338,20 @@ export function BookingDetails() {
                   <span>Total Duration:</span>
                   <span className="font-mono text-white font-bold">{durationDays} {durationDays === 1 ? 'day' : 'days'}</span>
                 </div>
+                {(booking.pickupLocation || booking.returnLocation) && (
+                  <div className="pt-2 border-t border-slate-800/80 space-y-1 text-xs">
+                    {booking.pickupLocation && (
+                      <p className="text-slate-400">
+                        Pickup: <span className="text-slate-200">{booking.pickupLocation}</span>
+                      </p>
+                    )}
+                    {booking.returnLocation && (
+                      <p className="text-slate-400">
+                        Return: <span className="text-slate-200">{booking.returnLocation}</span>
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -454,7 +475,7 @@ export function BookingDetails() {
       {/* Cancellation Modal */}
       {showCancelModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-5 shadow-2xl">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="w-14 h-14 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto">
               <AlertCircle className="w-7 h-7" />
             </div>
@@ -466,10 +487,16 @@ export function BookingDetails() {
               </p>
             </div>
 
+            {actionError && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                {actionError}
+              </div>
+            )}
+
             <div className="flex gap-3">
               <button
                 type="button"
-                onClick={() => setShowCancelModal(false)}
+                onClick={() => { setActionError(''); setShowCancelModal(false); }}
                 className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors"
               >
                 Go Back
@@ -490,19 +517,25 @@ export function BookingDetails() {
       {/* Pay Online Modal */}
       {showPayModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-7 space-y-6 shadow-2xl">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-7 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-800">
               <div className="flex items-center gap-2 text-white font-bold text-base">
                 <CreditCard className="w-5 h-5 text-emerald-400" />
                 <span>Complete Reservation Payment</span>
               </div>
               <button
-                onClick={() => setShowPayModal(false)}
+                onClick={() => { setActionError(''); setShowPayModal(false); }}
                 className="text-slate-400 hover:text-white text-xs"
               >
                 Close
               </button>
             </div>
+
+            {actionError && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                {actionError}
+              </div>
+            )}
 
             <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
               <div className="flex justify-between text-slate-400">

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { ownerApi } from '../../api';
+import { ownerApi, garageApi } from '../../api';
 import {
   Building2,
   MapPin,
@@ -21,6 +21,7 @@ export const OwnerGarage = () => {
   const { garage: layoutGarage, refreshLayout } = useOutletContext() || {};
   const [garage, setGarage] = useState(null);
   const [stats, setStats] = useState(null);
+  const [cities, setCities] = useState(['Hyderabad', 'Bengaluru', 'Mumbai', 'Delhi NCR', 'Chennai']);
   const [loading, setLoading] = useState(true);
   const [showEditModal, setShowEditModal] = useState(false);
   const [message, setMessage] = useState('');
@@ -41,11 +42,15 @@ export const OwnerGarage = () => {
 
   const loadData = async () => {
     setLoading(true);
+    setError('');
     try {
-      const [garageRes, statsRes] = await Promise.all([
+      const [garageRes, statsRes, citiesRes] = await Promise.all([
         ownerApi.getGarage(),
         ownerApi.getDashboardStats(),
+        garageApi.getCities().catch(() => ({ data: [] })),
       ]);
+      const cityList = Array.isArray(citiesRes?.data) ? citiesRes.data : [];
+      if (cityList.length > 0) setCities(cityList);
 
       const gData = garageRes?.data !== undefined ? garageRes.data : garageRes;
       if (gData && gData.name) {
@@ -66,6 +71,7 @@ export const OwnerGarage = () => {
       if (sData) setStats(sData);
     } catch (err) {
       console.error('Failed to load garage details:', err);
+      setError(err.message || 'Failed to load garage profile.');
     } finally {
       setLoading(false);
     }
@@ -154,12 +160,15 @@ export const OwnerGarage = () => {
       )}
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center justify-between">
+        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4" />
             <span>{error}</span>
           </div>
-          <button onClick={() => setError('')} className="text-slate-400 hover:text-white">✕</button>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={loadData} className="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-semibold">Retry</button>
+            <button onClick={() => setError('')} className="text-slate-400 hover:text-white">✕</button>
+          </div>
         </div>
       )}
 
@@ -201,6 +210,27 @@ export const OwnerGarage = () => {
               <p className="text-rose-200/80 mt-0.5">
                 Your rental shop is currently <strong>SUSPENDED</strong>. Your vehicles have been removed from customer search and new bookings or fleet modifications are blocked until an administrator re-approves your garage.
               </p>
+              {garage?.statusReason && (
+                <p className="text-rose-300 font-semibold mt-1.5">
+                  Admin Reason: {garage.statusReason}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+        {garage?.status === 'REJECTED' && (
+          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 flex items-start gap-3">
+            <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-rose-300">Garage Application Rejected</p>
+              <p className="text-rose-200/80 mt-0.5">
+                Your garage verification was rejected. Please update your details and contact support or await re-review.
+              </p>
+              {garage?.statusReason && (
+                <p className="text-rose-300 font-semibold mt-1.5">
+                  Rejection Reason: {garage.statusReason}
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -363,14 +393,20 @@ export const OwnerGarage = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">City *</label>
-                  <input
-                    type="text"
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Active City *</label>
+                  <select
                     required
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
                     className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500"
-                  />
+                  >
+                    {!cities.includes(form.city) && form.city && (
+                      <option value={form.city}>{form.city}</option>
+                    )}
+                    {cities.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">State *</label>

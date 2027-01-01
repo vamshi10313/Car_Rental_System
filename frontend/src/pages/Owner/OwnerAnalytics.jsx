@@ -15,7 +15,7 @@ export function OwnerAnalytics() {
     setLoading(true);
     setError(null);
     try {
-      const res = await ownerApi.getMyAnalytics();
+      const res = await ownerApi.getAnalytics();
       const data = res?.data !== undefined ? res.data : res;
       setAnalytics(data);
     } catch (err) {

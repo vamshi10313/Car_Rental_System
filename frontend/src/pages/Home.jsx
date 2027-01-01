@@ -41,7 +41,7 @@ export const Home = () => {
       setLoading(true);
       try {
         const [carsRes, garagesRes, citiesRes] = await Promise.all([
-          carApi.getFeaturedCars(),
+          carApi.getFeaturedCars({ city: selectedCity !== 'All Cities' ? selectedCity : undefined }),
           garageApi.getGarages({ city: selectedCity !== 'All Cities' ? selectedCity : undefined }),
           garageApi.getCities(),
         ]);
@@ -199,8 +199,8 @@ export const Home = () => {
 
             {/* Quick Cities shortcut tags */}
             <div className="flex items-center justify-center gap-2 pt-3 flex-wrap">
-              <span className="text-xs text-slate-400 font-medium">Popular hubs:</span>
-              {['Hyderabad', 'Bengaluru', 'Mumbai', 'Delhi', 'Chennai', 'Pune'].map((city) => (
+              <span className="text-xs text-slate-400 font-medium">Active hubs:</span>
+              {cities.filter((c) => c !== 'All Cities').slice(0, 6).map((city) => (
                 <button
                   key={city}
                   type="button"

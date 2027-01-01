@@ -30,8 +30,8 @@ export function OwnerCalendar() {
     setError(null);
     try {
       const [eventsRes, carsRes] = await Promise.all([
-        ownerApi.getMyCalendarEvents(currentMonth + 1, currentYear),
-        ownerApi.getMyCars()
+        ownerApi.getCalendar({ month: currentMonth + 1, year: currentYear }),
+        ownerApi.getCars()
       ]);
       const evList = Array.isArray(eventsRes) ? eventsRes : (Array.isArray(eventsRes?.data) ? eventsRes.data : []);
       const carList = Array.isArray(carsRes) ? carsRes : (Array.isArray(carsRes?.data) ? carsRes.data : []);
@@ -257,8 +257,25 @@ export function OwnerCalendar() {
         </div>
       </div>
 
+      {error && (
+        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={fetchCalendarData}
+            className="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-semibold transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Calendar Grid */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl shadow-xl backdrop-blur-md overflow-hidden">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl shadow-xl backdrop-blur-md overflow-x-auto">
+        <div className="min-w-[680px]">
         {/* Days of week header */}
         <div className="grid grid-cols-7 border-b border-slate-800 bg-slate-950/60 text-center py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">
           <span>Sun</span>
@@ -318,6 +335,7 @@ export function OwnerCalendar() {
               </div>
             );
           })}
+        </div>
         </div>
       </div>
 

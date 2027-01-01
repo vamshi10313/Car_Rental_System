@@ -50,7 +50,7 @@ export function OwnerBookings() {
     setLoading(true);
     setError(null);
     try {
-      const res = await ownerApi.getMyBookings();
+      const res = await ownerApi.getBookings();
       const list = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
       setBookings(list);
     } catch (err) {
@@ -439,6 +439,17 @@ export function OwnerBookings() {
                   <div className="flex items-center justify-between md:justify-end gap-4 w-full md:w-auto pt-3 md:pt-0 border-t md:border-t-0 border-slate-800">
                     <div className="flex items-center gap-3">
                       {getStatusBadge(b.status)}
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          b.paymentStatus === 'PAID'
+                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                            : b.paymentStatus === 'REFUNDED'
+                            ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                            : 'bg-slate-800 text-slate-400 border-slate-700'
+                        }`}
+                      >
+                        {b.paymentStatus || 'PENDING'}
+                      </span>
                       <div className="text-right">
                         <p className="text-sm font-bold text-white">₹{totalAmount.toFixed(2)}</p>
                         <p className="text-[10px] text-emerald-400 font-medium">Net: ₹{ownerPayout}</p>
@@ -469,7 +480,9 @@ export function OwnerBookings() {
                       <div onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={(e) => handleTriggerAction('COMPLETE', b, e)}
-                          className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold shadow transition"
+                          disabled={b.paymentStatus !== 'PAID'}
+                          title={b.paymentStatus !== 'PAID' ? 'Customer must pay before completing rental' : 'Mark rental as completed'}
+                          className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold shadow transition"
                         >
                           Complete Rental
                         </button>
@@ -537,9 +550,15 @@ export function OwnerBookings() {
                             <span className="font-semibold text-white">{endDate}</span>
                           </div>
                           <div>
-                            <span className="text-[11px] text-slate-500 font-semibold block">LOCATION</span>
-                            <span className="text-slate-200">{garageAddress}</span>
+                            <span className="text-[11px] text-slate-500 font-semibold block">PICKUP LOCATION</span>
+                            <span className="text-slate-200">{b.pickupLocation || garageAddress}</span>
                           </div>
+                          {b.returnLocation && (
+                            <div>
+                              <span className="text-[11px] text-slate-500 font-semibold block">RETURN LOCATION</span>
+                              <span className="text-slate-200">{b.returnLocation}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -610,7 +629,9 @@ export function OwnerBookings() {
                         {status === 'APPROVED' && (
                           <button
                             onClick={(e) => handleTriggerAction('COMPLETE', b, e)}
-                            className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/20 transition"
+                            disabled={b.paymentStatus !== 'PAID'}
+                            title={b.paymentStatus !== 'PAID' ? 'Customer must pay before completing rental' : 'Mark rental as completed'}
+                            className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/20 transition"
                           >
                             Mark Rental Completed
                           </button>

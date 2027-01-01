@@ -5,19 +5,17 @@ import {
   XCircle, Fuel, Gauge, DollarSign, Calendar, Eye,
   AlertTriangle, RefreshCw, Sparkles, Layers, ShieldCheck
 } from 'lucide-react';
-import { ownerApi } from '../../api';
+import { ownerApi, brandApi } from '../../api';
 import ConfirmDialog from '../../components/owner/ConfirmDialog';
 
 const TRANSMISSION_OPTIONS = ['AUTOMATIC', 'MANUAL'];
 const FUEL_OPTIONS = ['PETROL', 'DIESEL', 'ELECTRIC', 'HYBRID'];
-const CAR_BRANDS = [
-  'Tesla', 'BMW', 'Mercedes-Benz', 'Audi', 'Porsche', 'Toyota', 
-  'Honda', 'Hyundai', 'Ford', 'Chevrolet', 'Nissan', 'Kia', 'Volkswagen'
-];
+const CAR_TYPE_OPTIONS = ['SEDAN', 'SUV', 'COUPE', 'HATCHBACK', 'LUXURY', 'CONVERTIBLE'];
 
 const INITIAL_FORM_STATE = {
   brand: '',
   model: '',
+  carType: 'SEDAN',
   year: new Date().getFullYear(),
   licensePlate: '',
   color: 'Black',
@@ -34,6 +32,7 @@ export function OwnerCars() {
   const { garage, refreshLayout } = useOutletContext() || {};
   const isSuspended = garage?.status === 'SUSPENDED';
   const [cars, setCars] = useState([]);
+  const [brandNames, setBrandNames] = useState(['Tesla', 'BMW', 'Mercedes-Benz', 'Audi', 'Toyota', 'Porsche', 'Hyundai', 'Mahindra', 'Tata Motors', 'Ford']);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
@@ -67,6 +66,7 @@ export function OwnerCars() {
     ...car,
     brand: car.brandName || car.brand?.name || car.brand || 'Vehicle',
     model: car.name || car.model || 'Model',
+    carType: car.carType || 'SEDAN',
     year: car.modelYear || car.year || new Date().getFullYear(),
     licensePlate: car.registrationNumber || car.licensePlate || '',
     color: car.color || 'Black',
@@ -84,9 +84,16 @@ export function OwnerCars() {
     setLoading(true);
     setError(null);
     try {
-      const res = await ownerApi.getMyCars();
+      const [res, brandsRes] = await Promise.all([
+        ownerApi.getCars(),
+        brandApi.getBrands().catch(() => ({ data: [] }))
+      ]);
       const rawList = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
       setCars(rawList.map(normalizeCar));
+      const bList = Array.isArray(brandsRes?.data) ? brandsRes.data : [];
+      if (bList.length > 0) {
+        setBrandNames(bList.map((b) => b.name).filter(Boolean));
+      }
     } catch (err) {
       console.error('Failed to load fleet:', err);
       setError(err.message || 'Failed to load vehicle fleet. Please try again.');
@@ -144,6 +151,7 @@ export function OwnerCars() {
     setFormData({
       brand: car.brand || '',
       model: car.model || '',
+      carType: car.carType || 'SEDAN',
       year: car.year || new Date().getFullYear(),
       licensePlate: car.licensePlate || '',
       color: car.color || 'Black',
@@ -175,6 +183,7 @@ export function OwnerCars() {
     const payload = {
       name: formData.model,
       brandName: formData.brand,
+      carType: formData.carType,
       registrationNumber: formData.licensePlate,
       modelYear: formData.year,
       color: formData.color,
@@ -209,7 +218,7 @@ export function OwnerCars() {
   // Toggle Availability
   const handleToggleAvailability = async (car) => {
     try {
-      await ownerApi.toggleCarAvailability(car.id);
+      await ownerApi.toggleCarStatus(car.id);
       showToast(`${car.brand} ${car.model} is now ${!car.available ? 'Available' : 'Inactive'}`);
       setCars(prev => prev.map(c => c.id === car.id ? { ...c, available: !c.available } : c));
     } catch (err) {
@@ -462,12 +471,14 @@ export function OwnerCars() {
                 {/* Status Badge */}
                 <div className="absolute top-3 left-3 flex items-center gap-1.5">
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-md flex items-center gap-1.5 shadow-lg ${
-                    car.available
+                    car.removedByAdmin
+                      ? 'bg-rose-600/30 text-rose-200 border border-rose-500/50'
+                      : car.available
                       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                       : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
                   }`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${car.available ? 'bg-emerald-400' : 'bg-rose-400'}`} />
-                    {car.available ? 'Available' : 'Inactive'}
+                    <span className={`w-1.5 h-1.5 rounded-full ${car.available && !car.removedByAdmin ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                    {car.removedByAdmin ? 'Removed by Admin' : car.available ? 'Available' : 'Inactive'}
                   </span>
                   {car.available && car.isCurrentlyBooked && (
                     <span className="px-2 py-1 rounded-full text-[10px] font-semibold backdrop-blur-md bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-lg">
@@ -503,6 +514,11 @@ export function OwnerCars() {
                   <p className="text-xs text-slate-400 line-clamp-2">
                     {car.description || 'Reliable and well-maintained vehicle ready for bookings.'}
                   </p>
+                  {car.removedByAdmin && car.moderationReason && (
+                    <p className="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-lg px-2.5 py-1.5 mt-2">
+                      Moderation Notice: {car.moderationReason}
+                    </p>
+                  )}
                 </div>
 
                 {/* Specs Pill Grid */}
@@ -526,7 +542,8 @@ export function OwnerCars() {
                   {/* Availability Toggle */}
                   <button
                     onClick={() => handleToggleAvailability(car)}
-                    disabled={isSuspended}
+                    disabled={isSuspended || car.removedByAdmin}
+                    title={car.removedByAdmin ? 'Locked by Administrator moderation' : ''}
                     className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 border disabled:opacity-40 disabled:cursor-not-allowed ${
                       car.available
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
@@ -539,9 +556,9 @@ export function OwnerCars() {
                   {/* Edit Button */}
                   <button
                     onClick={() => handleOpenEditModal(car)}
-                    disabled={isSuspended}
+                    disabled={isSuspended || car.removedByAdmin}
+                    title={car.removedByAdmin ? 'Locked by Administrator moderation' : isSuspended ? 'Disabled while garage is suspended' : 'Edit vehicle details'}
                     className="p-2 bg-indigo-600/10 hover:bg-indigo-600/20 disabled:opacity-40 disabled:cursor-not-allowed text-indigo-400 border border-indigo-500/20 rounded-xl transition"
-                    title={isSuspended ? 'Disabled while garage is suspended' : 'Edit vehicle details'}
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
@@ -549,9 +566,9 @@ export function OwnerCars() {
                   {/* Delete / Safe Deactivate Button */}
                   <button
                     onClick={() => handleDeleteClick(car)}
-                    disabled={isSuspended}
+                    disabled={isSuspended || car.removedByAdmin}
+                    title={car.removedByAdmin ? 'Locked by Administrator moderation' : isSuspended ? 'Disabled while garage is suspended' : 'Remove or safely deactivate vehicle'}
                     className="p-2 bg-rose-600/10 hover:bg-rose-600/20 disabled:opacity-40 disabled:cursor-not-allowed text-rose-400 border border-rose-500/20 rounded-xl transition"
-                    title={isSuspended ? 'Disabled while garage is suspended' : 'Remove or safely deactivate vehicle'}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -612,8 +629,22 @@ export function OwnerCars() {
                     className="w-full px-3.5 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500"
                   />
                   <datalist id="car-brands-list">
-                    {CAR_BRANDS.map(b => <option key={b} value={b} />)}
+                    {brandNames.map(b => <option key={b} value={b} />)}
                   </datalist>
+                </div>
+
+                {/* Vehicle Body Type */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Body Category
+                  </label>
+                  <select
+                    value={formData.carType}
+                    onChange={(e) => setFormData({ ...formData, carType: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500"
+                  >
+                    {CAR_TYPE_OPTIONS.map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
                 </div>
 
                 {/* Model */}

@@ -108,7 +108,8 @@ export const AdminAnalytics = () => {
 
   // Donut chart calculation for booking statuses
   const donutData = useMemo(() => {
-    const total = Object.values(bookingStatuses).reduce((a, b) => a + Number(b), 0) || 1;
+    const rawTotal = Object.values(bookingStatuses).reduce((a, b) => a + Number(b), 0);
+    const denom = rawTotal || 1;
     let accumulatedAngle = 0;
     const colors = {
       APPROVED: '#10b981', // emerald-500
@@ -120,7 +121,7 @@ export const AdminAnalytics = () => {
 
     const segments = Object.entries(bookingStatuses).map(([status, count]) => {
       const value = Number(count);
-      const percentage = Math.round((value / total) * 100);
+      const percentage = rawTotal > 0 ? Math.round((value / denom) * 100) : 0;
       const strokeDasharray = `${percentage} ${100 - percentage}`;
       const strokeDashoffset = -accumulatedAngle;
       accumulatedAngle += percentage;
@@ -135,7 +136,7 @@ export const AdminAnalytics = () => {
       };
     });
 
-    return { total, segments };
+    return { total: rawTotal, segments };
   }, [bookingStatuses]);
 
   if (loading) {
@@ -419,7 +420,8 @@ export const AdminAnalytics = () => {
         </div>
 
         {/* Visual Chart Canvas with Y-Axis and 12-Month Bars */}
-        <div className="relative pt-6 pb-2">
+        <div className="overflow-x-auto pb-2">
+        <div className="relative pt-6 pb-2 min-w-[540px]">
           {/* Horizontal Background Grid Reference Lines */}
           <div className="absolute inset-x-0 top-6 bottom-10 flex flex-col justify-between pointer-events-none opacity-40">
             <div className="border-b border-slate-700/50 flex justify-between text-[10px] text-slate-400 font-mono pr-2">
@@ -531,6 +533,7 @@ export const AdminAnalytics = () => {
               );
             })}
           </div>
+        </div>
         </div>
       </div>
 

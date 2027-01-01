@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
@@ -7,44 +7,56 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { ServerStatusBanner } from './components/ServerStatusBanner';
 import { authApi } from './api';
 
+const lazyNamed = (importer, exportName) =>
+  lazy(() => importer().then((module) => ({ default: module[exportName] })));
+
 // Public & Customer Pages
-import { Home } from './pages/Home';
-import { AvailableCars } from './pages/Customer/AvailableCars';
-import { CustomerCarDetails } from './pages/Customer/CustomerCarDetails';
-import { GaragesList } from './pages/GaragesList';
-import { GarageDetails } from './pages/GarageDetails';
-import { Login } from './pages/Login';
-import { Register } from './pages/Register';
+const Home = lazyNamed(() => import('./pages/Home'), 'Home');
+const AvailableCars = lazyNamed(() => import('./pages/Customer/AvailableCars'), 'AvailableCars');
+const CustomerCarDetails = lazyNamed(() => import('./pages/Customer/CustomerCarDetails'), 'CustomerCarDetails');
+const GaragesList = lazyNamed(() => import('./pages/GaragesList'), 'GaragesList');
+const GarageDetails = lazyNamed(() => import('./pages/GarageDetails'), 'GarageDetails');
+const Login = lazyNamed(() => import('./pages/Login'), 'Login');
+const Register = lazyNamed(() => import('./pages/Register'), 'Register');
 
 // Customer Portal Pages
-import { CustomerHome } from './pages/Customer/CustomerHome';
-import { CustomerBookings } from './pages/Customer/CustomerBookings';
-import { BookingDetails } from './pages/Customer/BookingDetails';
-import { UpcomingRentals } from './pages/Customer/UpcomingRentals';
-import { BookingHistory } from './pages/Customer/BookingHistory';
-import { Favorites } from './pages/Customer/Favorites';
-import { CustomerProfile } from './pages/Customer/CustomerProfile';
+const CustomerHome = lazyNamed(() => import('./pages/Customer/CustomerHome'), 'CustomerHome');
+const CustomerBookings = lazyNamed(() => import('./pages/Customer/CustomerBookings'), 'CustomerBookings');
+const BookingDetails = lazyNamed(() => import('./pages/Customer/BookingDetails'), 'BookingDetails');
+const UpcomingRentals = lazyNamed(() => import('./pages/Customer/UpcomingRentals'), 'UpcomingRentals');
+const BookingHistory = lazyNamed(() => import('./pages/Customer/BookingHistory'), 'BookingHistory');
+const Favorites = lazyNamed(() => import('./pages/Customer/Favorites'), 'Favorites');
+const CustomerProfile = lazyNamed(() => import('./pages/Customer/CustomerProfile'), 'CustomerProfile');
 
 // Owner Portal Pages
-import { OwnerLayout } from './components/owner/OwnerLayout';
-import { OwnerDashboard } from './pages/Owner/OwnerDashboard';
-import { OwnerGarage } from './pages/Owner/OwnerGarage';
-import { OwnerCars } from './pages/Owner/OwnerCars';
-import { OwnerBookings } from './pages/Owner/OwnerBookings';
-import { OwnerCalendar } from './pages/Owner/OwnerCalendar';
-import { OwnerRevenue } from './pages/Owner/OwnerRevenue';
-import { OwnerAnalytics } from './pages/Owner/OwnerAnalytics';
-import { OwnerProfile } from './pages/Owner/OwnerProfile';
+const OwnerLayout = lazyNamed(() => import('./components/owner/OwnerLayout'), 'OwnerLayout');
+const OwnerDashboard = lazyNamed(() => import('./pages/Owner/OwnerDashboard'), 'OwnerDashboard');
+const OwnerGarage = lazyNamed(() => import('./pages/Owner/OwnerGarage'), 'OwnerGarage');
+const OwnerCars = lazyNamed(() => import('./pages/Owner/OwnerCars'), 'OwnerCars');
+const OwnerBookings = lazyNamed(() => import('./pages/Owner/OwnerBookings'), 'OwnerBookings');
+const OwnerCalendar = lazyNamed(() => import('./pages/Owner/OwnerCalendar'), 'OwnerCalendar');
+const OwnerRevenue = lazyNamed(() => import('./pages/Owner/OwnerRevenue'), 'OwnerRevenue');
+const OwnerAnalytics = lazyNamed(() => import('./pages/Owner/OwnerAnalytics'), 'OwnerAnalytics');
+const OwnerProfile = lazyNamed(() => import('./pages/Owner/OwnerProfile'), 'OwnerProfile');
 
 // Admin Pages
-import { Dashboard } from './pages/Admin/Dashboard';
-import { ManageGarages } from './pages/Admin/ManageGarages';
-import { ManageCars } from './pages/Admin/ManageCars';
-import { ManageBookings } from './pages/Admin/ManageBookings';
-import { ManageBrands } from './pages/Admin/ManageBrands';
-import { ManageUsers } from './pages/Admin/ManageUsers';
-import { AdminAnalytics } from './pages/Admin/AdminAnalytics';
-import { AdminProfile } from './pages/Admin/AdminProfile';
+const Dashboard = lazyNamed(() => import('./pages/Admin/Dashboard'), 'Dashboard');
+const ManageGarages = lazyNamed(() => import('./pages/Admin/ManageGarages'), 'ManageGarages');
+const ManageCars = lazyNamed(() => import('./pages/Admin/ManageCars'), 'ManageCars');
+const ManageBookings = lazyNamed(() => import('./pages/Admin/ManageBookings'), 'ManageBookings');
+const ManageBrands = lazyNamed(() => import('./pages/Admin/ManageBrands'), 'ManageBrands');
+const ManageUsers = lazyNamed(() => import('./pages/Admin/ManageUsers'), 'ManageUsers');
+const ManageCities = lazyNamed(() => import('./pages/Admin/ManageCities'), 'ManageCities');
+const AdminPayments = lazyNamed(() => import('./pages/Admin/AdminPayments'), 'AdminPayments');
+const ManageComplaints = lazyNamed(() => import('./pages/Admin/ManageComplaints'), 'ManageComplaints');
+const AdminAnalytics = lazyNamed(() => import('./pages/Admin/AdminAnalytics'), 'AdminAnalytics');
+const AdminProfile = lazyNamed(() => import('./pages/Admin/AdminProfile'), 'AdminProfile');
+
+const PageLoader = () => (
+  <div className="min-h-[60vh] flex items-center justify-center">
+    <div className="w-10 h-10 border-4 border-sky-500 border-t-transparent rounded-full animate-spin" aria-label="Loading page" />
+  </div>
+);
 
 function AppShell() {
   const location = useLocation();
@@ -55,7 +67,8 @@ function AppShell() {
       <ServerStatusBanner />
       {!isOwnerPortal && <Navbar />}
       <main className="flex-1">
-        <Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Home />} />
               <Route path="/cars" element={<AvailableCars />} />
@@ -217,6 +230,30 @@ function AppShell() {
                 }
               />
               <Route
+                path="/admin/cities"
+                element={
+                  <ProtectedRoute requireAdmin={true}>
+                    <ManageCities />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/payments"
+                element={
+                  <ProtectedRoute requireAdmin={true}>
+                    <AdminPayments />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/complaints"
+                element={
+                  <ProtectedRoute requireAdmin={true}>
+                    <ManageComplaints />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/admin/analytics"
                 element={
                   <ProtectedRoute requireAdmin={true}>
@@ -236,7 +273,8 @@ function AppShell() {
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </main>
+          </Suspense>
+        </main>
       {!isOwnerPortal && <Footer />}
     </div>
   );

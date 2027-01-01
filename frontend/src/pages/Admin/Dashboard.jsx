@@ -1,42 +1,47 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { adminApi } from '../../api';
+import { ReasonModal } from '../../components/ReasonModal';
 import {
-  LayoutDashboard,
   DollarSign,
   Car,
   Calendar,
   Building2,
   Users,
-  Clock,
   CheckCircle,
   XCircle,
   CheckCircle2,
   Shield,
-  Plus,
   MapPin,
   ArrowRight,
+  AlertTriangle,
 } from 'lucide-react';
 
 export const Dashboard = () => {
   const [stats, setStats] = useState(null);
   const [garages, setGarages] = useState([]);
+  const [pendingGarages, setPendingGarages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionLoading, setActionLoading] = useState(null);
-  const [garageFilter, setGarageFilter] = useState(''); // '' or 'PENDING', 'APPROVED', etc.
+  const [garageFilter, setGarageFilter] = useState('');
+  const [reasonTarget, setReasonTarget] = useState(null);
 
   const fetchDashboardData = async () => {
     try {
-      const [statsRes, garagesRes] = await Promise.all([
+      const [statsRes, garagesRes, pendingRes] = await Promise.all([
         adminApi.getDashboardStats(),
-        adminApi.getGarages(garageFilter || undefined),
+        adminApi.getGarages({ status: garageFilter || undefined, page: 0, size: 15 }),
+        adminApi.getGarages({ status: 'PENDING', page: 0, size: 10 }),
       ]);
       if (statsRes.success && statsRes.data) {
         setStats(statsRes.data);
       }
       if (garagesRes.success && garagesRes.data) {
-        setGarages(garagesRes.data);
+        setGarages(garagesRes.data.content || []);
+      }
+      if (pendingRes.success && pendingRes.data) {
+        setPendingGarages(pendingRes.data.content || []);
       }
     } catch (err) {
       setError(err.message || 'Failed to load dashboard metrics');
@@ -49,25 +54,14 @@ export const Dashboard = () => {
     fetchDashboardData();
   }, [garageFilter]);
 
-  const handleUpdateBookingStatus = async (bookingId, status) => {
-    setActionLoading(`booking-${bookingId}`);
-    try {
-      await adminApi.updateBookingStatus(bookingId, status);
-      await fetchDashboardData();
-    } catch (err) {
-      alert(err.message || 'Failed to update booking status');
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const handleUpdateGarageStatus = async (garageId, status) => {
+  const handleUpdateGarageStatus = async (garageId, status, reason = '') => {
     setActionLoading(`garage-${garageId}`);
     try {
-      await adminApi.updateGarageStatus(garageId, status);
+      await adminApi.updateGarageStatus(garageId, status, reason);
       await fetchDashboardData();
     } catch (err) {
-      alert(err.message || 'Failed to update garage status');
+      setError(err.message || 'Failed to update garage status');
+      throw err;
     } finally {
       setActionLoading(null);
     }
@@ -81,7 +75,6 @@ export const Dashboard = () => {
     );
   }
 
-  const pendingGarages = garages.filter((g) => g.status === 'PENDING');
   const totalRevenue = Number(stats?.totalRevenue ?? 0);
   const platformCommission = Number(
     (stats?.platformCommission && Number(stats.platformCommission) > 0 ? stats.platformCommission : null) ??
@@ -94,6 +87,19 @@ export const Dashboard = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      {stats?.partialStats && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2.5">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>
+            Partial Stats Mode: One or more downstream microservices were unreachable during aggregation; some platform counters may temporarily read zero.
+          </span>
+        </div>
+      )}
+      {error && (
+        <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+          {error}
+        </div>
+      )}
       {/* Header & Quick Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -302,7 +308,7 @@ export const Dashboard = () => {
                     Approve Garage
                   </button>
                   <button
-                    onClick={() => handleUpdateGarageStatus(g.id, 'REJECTED')}
+                    onClick={() => setReasonTarget({ garage: g, status: 'REJECTED' })}
                     disabled={actionLoading === `garage-${g.id}`}
                     className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs flex items-center gap-1.5"
                   >
@@ -382,7 +388,7 @@ export const Dashboard = () => {
                   <td className="py-3.5 px-4 text-right">
                     {g.status === 'APPROVED' ? (
                       <button
-                        onClick={() => handleUpdateGarageStatus(g.id, 'SUSPENDED')}
+                        onClick={() => setReasonTarget({ garage: g, status: 'SUSPENDED' })}
                         className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg text-[11px]"
                       >
                         Suspend
@@ -473,15 +479,14 @@ export const Dashboard = () => {
                           Awaiting Owner Review
                         </span>
                       ) : b.status === 'APPROVED' ? (
-                        <button
-                          onClick={() => handleUpdateBookingStatus(b.id, 'COMPLETED')}
-                          disabled={actionLoading === `booking-${b.id}`}
-                          className="px-2.5 py-1 bg-sky-600/80 hover:bg-sky-500 text-white font-semibold rounded-lg text-[11px] transition-colors"
+                        <Link
+                          to="/admin/bookings"
+                          className="text-[11px] text-emerald-400 hover:underline font-medium"
                         >
-                          Mark Completed
-                        </button>
+                          Active &rarr; View
+                        </Link>
                       ) : (
-                        <span className="text-[11px] text-slate-500">—</span>
+                        <span className="text-[11px] text-slate-500">&mdash;</span>
                       )}
                     </td>
                   </tr>
@@ -491,6 +496,21 @@ export const Dashboard = () => {
           </div>
         )}
       </div>
+
+      <ReasonModal
+        isOpen={Boolean(reasonTarget)}
+        title={
+          reasonTarget?.status === 'REJECTED'
+            ? `Reject Garage "${reasonTarget?.garage?.name || ''}"`
+            : `Suspend Garage "${reasonTarget?.garage?.name || ''}"`
+        }
+        subtitle="Provide a clear reason visible to the garage owner."
+        confirmLabel={reasonTarget?.status === 'REJECTED' ? 'Reject Garage' : 'Suspend Garage'}
+        confirmTone="danger"
+        placeholder="Reason for rejecting or suspending this garage..."
+        onClose={() => setReasonTarget(null)}
+        onConfirm={(reason) => handleUpdateGarageStatus(reasonTarget.garage.id, reasonTarget.status, reason)}
+      />
     </div>
   );
 };

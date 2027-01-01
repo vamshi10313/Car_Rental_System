@@ -1,0 +1,7 @@
+app:
+  jwt:
+    secret: ${JWT_SECRET:9a6747f3b584d41e7f3b89b4187063d8d6ff84ff85eb3d1be6c14101e4a5d898}
+  internal:
+    secret: ${INTERNAL_SECRET:driveelite-internal-dev-secret}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000}

@@ -2,14 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { garageApi } from '../api';
 import { GarageCard } from '../components/GarageCard';
 import { useAuth } from '../context/AuthContext';
-import { Building2, MapPin, Search } from 'lucide-react';
+import { Building2, MapPin, Search, AlertCircle } from 'lucide-react';
 
 export const GaragesList = () => {
   const { selectedCity, setSelectedCity } = useAuth();
   const [garages, setGarages] = useState([]);
   const [cities, setCities] = useState(['All Cities']);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     const fetchCities = async () => {
@@ -26,26 +35,36 @@ export const GaragesList = () => {
   }, []);
 
   useEffect(() => {
+    let active = true;
     const fetchGarages = async () => {
       setLoading(true);
+      setError('');
       try {
         const cityParam = selectedCity !== 'All Cities' ? selectedCity : undefined;
         const res = await garageApi.getGarages({
           city: cityParam,
-          search: search || undefined,
+          search: debouncedSearch || undefined,
         });
-        if (res.success && res.data) {
+        if (active && res.success && res.data) {
           setGarages(res.data);
         }
       } catch (err) {
         console.error('Failed to load garages:', err);
+        if (active) {
+          setError(err.message || 'Failed to load rental garages.');
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
 
     fetchGarages();
-  }, [selectedCity, search]);
+    return () => {
+      active = false;
+    };
+  }, [selectedCity, debouncedSearch]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -97,6 +116,14 @@ export const GaragesList = () => {
           />
         </div>
       </div>
+
+      {/* Error Notice */}
+      {error && (
+        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Garage Cards Grid */}
       {loading ? (

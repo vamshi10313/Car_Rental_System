@@ -8,10 +8,13 @@ frontend/yarn-debug.log*
 frontend/yarn-error.log*
 
 # Java / Maven build output
-backend/target/
-backend/*.jar
-backend/*.war
-backend/.mvn/timing.properties
+**/target/
+*.jar
+*.war
+.mvn/timing.properties
+
+# Environment & Secrets
+.env
 
 # IDE & Editor settings
 .vscode/
@@ -27,5 +30,6 @@ backend/.mvn/timing.properties
 .DS_Store
 Thumbs.db
 
-# Log files
+# Log files and local database backups
 *.log
+backups/

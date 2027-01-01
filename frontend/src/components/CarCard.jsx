@@ -1,12 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Fuel, Gauge, Users, ArrowRight } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 export const CarCard = ({ car, onQuickBook }) => {
+  const { isAuthenticated, isCustomer } = useAuth();
   const isElectric = car.fuelType === 'ELECTRIC';
 
   return (
-    <div className="group rounded-2xl glass-card border border-slate-800 hover:border-sky-500/40 transition-all duration-300 hover:shadow-xl hover:shadow-sky-500/5 flex flex-col overflow-hidden bg-slate-900/60">
+    <div className="group rounded-2xl glass-card hover:border-sky-500/40 transition-all duration-300 hover:shadow-xl hover:shadow-sky-500/5 flex flex-col overflow-hidden">
       {/* Image Container */}
       <div className="relative h-52 w-full overflow-hidden bg-slate-950">
         <img
@@ -26,15 +28,15 @@ export const CarCard = ({ car, onQuickBook }) => {
 
         {/* Availability Badge */}
         <div className="absolute top-3 right-3">
-          {car.available ? (
+          {car.isCurrentlyBooked ? (
+            <span className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30 backdrop-blur-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              Booked Today
+            </span>
+          ) : car.available ? (
             <span className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 backdrop-blur-md">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               Available
-            </span>
-          ) : car.isCurrentlyBooked ? (
-            <span className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30 backdrop-blur-md">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              Booked
             </span>
           ) : (
             <span className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30 backdrop-blur-md">
@@ -101,9 +103,10 @@ export const CarCard = ({ car, onQuickBook }) => {
               Details
             </Link>
 
-            {onQuickBook && (
+            {onQuickBook && (!isAuthenticated || isCustomer) && (
               car.available ? (
                 <button
+                  type="button"
                   onClick={() => onQuickBook(car)}
                   className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-sky-500 hover:bg-sky-400 shadow-md shadow-sky-500/20 transition-all flex items-center gap-1"
                 >
@@ -112,6 +115,7 @@ export const CarCard = ({ car, onQuickBook }) => {
                 </button>
               ) : (
                 <button
+                  type="button"
                   disabled
                   title={car.isCurrentlyBooked ? "This car is currently reserved / booked" : "This car is currently unavailable for booking"}
                   className="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-500 bg-slate-800/80 cursor-not-allowed border border-slate-700/50 flex items-center gap-1"

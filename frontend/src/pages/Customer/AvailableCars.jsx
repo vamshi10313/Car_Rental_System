@@ -9,7 +9,7 @@ import { customerApi, brandApi, garageApi } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 
 export function AvailableCars() {
-  const { selectedCity, setSelectedCity } = useAuth();
+  const { selectedCity, setSelectedCity, isAuthenticated, isCustomer } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [cars, setCars] = useState([]);
@@ -26,20 +26,28 @@ export function AvailableCars() {
   const [selectedCarType, setSelectedCarType] = useState(searchParams.get('carType') || '');
   const [selectedFuel, setSelectedFuel] = useState(searchParams.get('fuelType') || '');
   const [selectedTransmission, setSelectedTransmission] = useState(searchParams.get('transmission') || '');
-  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || 5000);
-  const [fromDate, setFromDate] = useState(searchParams.get('fromDate') || '');
-  const [toDate, setToDate] = useState(searchParams.get('toDate') || '');
+  const [maxPrice, setMaxPrice] = useState(Number(searchParams.get('maxPrice')) || 10000);
+  const [fromDate, setFromDate] = useState(searchParams.get('fromDate') || searchParams.get('startDate') || '');
+  const [toDate, setToDate] = useState(searchParams.get('toDate') || searchParams.get('endDate') || '');
   const [sortBy, setSortBy] = useState('featured');
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
-  // Load initial filter metadata & favorites
+  useEffect(() => {
+    if (!searchParams.get('city') && selectedCity && selectedCity !== filterCity) {
+      setFilterCity(selectedCity);
+    }
+  }, [selectedCity]);
+
+  // Load initial filter metadata & favorites (customers only)
   useEffect(() => {
     const loadMetadata = async () => {
       try {
         const [brandsRes, citiesRes, favRes] = await Promise.all([
           brandApi.getBrands().catch(() => ({ data: [] })),
           garageApi.getCities().catch(() => ({ data: [] })),
-          customerApi.getFavorites().catch(() => ({ data: [] }))
+          isAuthenticated && isCustomer
+            ? customerApi.getFavorites().catch(() => ({ data: [] }))
+            : Promise.resolve({ data: [] })
         ]);
 
         const brandList = Array.isArray(brandsRes) ? brandsRes : (brandsRes?.data || []);
@@ -58,7 +66,7 @@ export function AvailableCars() {
       }
     };
     loadMetadata();
-  }, []);
+  }, [isAuthenticated, isCustomer]);
 
   // Fetch cars when filters change
   const fetchCars = async () => {
@@ -113,7 +121,7 @@ export function AvailableCars() {
     setSelectedCarType('');
     setSelectedFuel('');
     setSelectedTransmission('');
-    setMaxPrice(5000);
+    setMaxPrice(10000);
     setFromDate('');
     setToDate('');
     setSortBy('featured');
@@ -214,7 +222,7 @@ export function AvailableCars() {
           </div>
 
           {/* Integrated Search Bar */}
-          <form onSubmit={handleSearchSubmit} className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+          <form onSubmit={handleSearchSubmit} className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
             {/* City */}
             <div className="relative">
               <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-sky-400" />
@@ -249,9 +257,23 @@ export function AvailableCars() {
               <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="date"
+                aria-label="Pickup date"
                 value={fromDate}
                 min={new Date().toISOString().split('T')[0]}
                 onChange={(e) => setFromDate(e.target.value)}
+                className="w-full bg-slate-900 border border-slate-700/70 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 transition-colors"
+              />
+            </div>
+
+            {/* Return Date */}
+            <div className="relative">
+              <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="date"
+                aria-label="Return date"
+                value={toDate}
+                min={fromDate || new Date().toISOString().split('T')[0]}
+                onChange={(e) => setToDate(e.target.value)}
                 className="w-full bg-slate-900 border border-slate-700/70 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 transition-colors"
               />
             </div>
@@ -327,7 +349,7 @@ export function AvailableCars() {
                   Vehicle Type
                 </label>
                 <div className="grid grid-cols-2 gap-2">
-                  {['', 'SEDAN', 'SUV', 'LUXURY', 'HATCHBACK', 'CONVERTIBLE'].map((type) => (
+                  {['', 'SEDAN', 'SUV', 'COUPE', 'LUXURY', 'HATCHBACK', 'CONVERTIBLE'].map((type) => (
                     <button
                       key={type || 'all'}
                       type="button"
@@ -531,19 +553,21 @@ export function AvailableCars() {
                           </span>
                         </div>
 
-                        {/* Favorite Button */}
-                        <button
-                          type="button"
-                          onClick={(e) => handleToggleFavorite(car.id, e)}
-                          title={isFav ? 'Remove from wishlist' : 'Save to wishlist'}
-                          className={`absolute top-3 right-3 p-2 rounded-xl backdrop-blur-md transition-all ${
-                            isFav
-                              ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
-                              : 'bg-slate-900/80 text-slate-400 border border-slate-700/60 hover:text-white hover:bg-slate-800'
-                          }`}
-                        >
-                          <Heart className={`w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
-                        </button>
+                        {/* Favorite Button (Customers only) */}
+                        {isAuthenticated && isCustomer && (
+                          <button
+                            type="button"
+                            onClick={(e) => handleToggleFavorite(car.id, e)}
+                            title={isFav ? 'Remove from wishlist' : 'Save to wishlist'}
+                            className={`absolute top-3 right-3 p-2 rounded-xl backdrop-blur-md transition-all ${
+                              isFav
+                                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
+                                : 'bg-slate-900/80 text-slate-400 border border-slate-700/60 hover:text-white hover:bg-slate-800'
+                            }`}
+                          >
+                            <Heart className={`w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
+                          </button>
+                        )}
                       </div>
 
                       {/* Content Body */}

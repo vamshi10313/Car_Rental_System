@@ -37,10 +37,10 @@ export const Footer = () => {
           <div>
             <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-wider">Vehicle Types</h4>
             <ul className="space-y-2.5 text-xs">
-              <li className="hover:text-sky-400 cursor-pointer">Luxury & Executive Sedans</li>
-              <li className="hover:text-sky-400 cursor-pointer">High Performance Sports Cars</li>
-              <li className="hover:text-sky-400 cursor-pointer">Eco & Electric Vehicles (EV)</li>
-              <li className="hover:text-sky-400 cursor-pointer">Family SUVs & Crossovers</li>
+              <li><Link to="/cars?carType=LUXURY" className="hover:text-sky-400 transition-colors">Luxury &amp; Executive Sedans</Link></li>
+              <li><Link to="/cars?carType=COUPE" className="hover:text-sky-400 transition-colors">High Performance Sports Cars</Link></li>
+              <li><Link to="/cars?fuelType=ELECTRIC" className="hover:text-sky-400 transition-colors">Eco &amp; Electric Vehicles (EV)</Link></li>
+              <li><Link to="/cars?carType=SUV" className="hover:text-sky-400 transition-colors">Family SUVs &amp; Crossovers</Link></li>
             </ul>
           </div>
 
@@ -67,9 +67,9 @@ export const Footer = () => {
         <div className="mt-12 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
           <p>© 2026 DriveElite Car Rental System. All rights reserved. GST: 36XXXXX0000X1ZX</p>
           <div className="flex items-center gap-4 mt-4 sm:mt-0">
-            <span className="hover:text-slate-400 cursor-pointer">Privacy Policy</span>
-            <span className="hover:text-slate-400 cursor-pointer">Terms of Service</span>
-            <span className="hover:text-slate-400 cursor-pointer">Rental Agreement</span>
+            <span>Privacy Policy</span>
+            <span>Terms of Service</span>
+            <span>Rental Agreement</span>
           </div>
         </div>
       </div>

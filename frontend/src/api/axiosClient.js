@@ -85,10 +85,18 @@ axiosClient.interceptors.response.use(
         'Something went wrong. Please try again.';
     }
 
-    if (error.response?.status === 401 && !window.location.pathname.includes('/login')) {
+    if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      const path = window.location.pathname;
+      const isProtectedRoute =
+        (path.startsWith('/customer') && !path.startsWith('/customer/cars')) ||
+        path.startsWith('/owner') ||
+        path.startsWith('/admin') ||
+        path === '/my-bookings';
+      if (isProtectedRoute && !path.includes('/login') && !path.includes('/register')) {
+        window.location.href = '/login?expired=1';
+      }
     }
 
     const err = new Error(message);

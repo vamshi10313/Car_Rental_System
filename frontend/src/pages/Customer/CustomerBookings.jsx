@@ -3,19 +3,27 @@ import { Link } from 'react-router-dom';
 import {
   Calendar, Clock, CheckCircle2, XCircle, AlertCircle, MapPin,
   Car, CreditCard, ChevronRight, Search, RotateCcw, DollarSign,
-  ShieldCheck, ArrowRight, Eye, RefreshCw
+  ShieldCheck, ArrowRight, Eye, RefreshCw, Star, MessageSquareWarning
 } from 'lucide-react';
 import { customerApi } from '../../api';
 
 export function CustomerBookings() {
   const [bookings, setBookings] = useState([]);
+  const [myComplaints, setMyComplaints] = useState([]);
+  const [myReviews, setMyReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [feedback, setFeedback] = useState('');
   const [selectedTab, setSelectedTab] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoading, setActionLoading] = useState(null);
   const [cancelModalBooking, setCancelModalBooking] = useState(null);
   const [paymentModalBooking, setPaymentModalBooking] = useState(null);
+  const [modalError, setModalError] = useState('');
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
+  const [complaintTarget, setComplaintTarget] = useState(null);
+  const [complaintForm, setComplaintForm] = useState({ subject: '', description: '' });
   const [simulatedCardNumber, setSimulatedCardNumber] = useState('4532 •••• •••• 8892');
   const [simulatedCvv, setSimulatedCvv] = useState('123');
   const [simulatedExpiry, setSimulatedExpiry] = useState('12/28');
@@ -26,7 +34,13 @@ export function CustomerBookings() {
     try {
       const shouldFilterClient = !status || status === 'ALL' || status === 'CANCELLED_REJECTED';
       const params = shouldFilterClient ? {} : { status };
-      const res = await customerApi.getMyBookings(params);
+      const [res, compRes, revRes] = await Promise.all([
+        customerApi.getMyBookings(params),
+        customerApi.getMyComplaints().catch(() => ({ data: [] })),
+        customerApi.getMyReviews().catch(() => ({ data: [] })),
+      ]);
+      setMyComplaints(Array.isArray(compRes?.data) ? compRes.data : []);
+      setMyReviews(Array.isArray(revRes?.data) ? revRes.data : []);
       const list = Array.isArray(res) ? res : (res?.data || []);
       if (status === 'CANCELLED_REJECTED') {
         setBookings(list.filter((b) => {
@@ -51,12 +65,14 @@ export function CustomerBookings() {
   const handleCancelBooking = async () => {
     if (!cancelModalBooking) return;
     setActionLoading(cancelModalBooking.id);
+    setModalError('');
     try {
       await customerApi.cancelBooking(cancelModalBooking.id);
+      setFeedback(`Booking #${cancelModalBooking.id} cancelled successfully.`);
       setCancelModalBooking(null);
       fetchBookings(selectedTab);
     } catch (err) {
-      alert(err.message || 'Failed to cancel booking.');
+      setModalError(err.message || 'Failed to cancel booking.');
     } finally {
       setActionLoading(null);
     }
@@ -66,12 +82,14 @@ export function CustomerBookings() {
     e.preventDefault();
     if (!paymentModalBooking) return;
     setActionLoading(paymentModalBooking.id);
+    setModalError('');
     try {
       await customerApi.payBooking(paymentModalBooking.id);
+      setFeedback(`Payment confirmed for booking #${paymentModalBooking.id}!`);
       setPaymentModalBooking(null);
       fetchBookings(selectedTab);
     } catch (err) {
-      alert(err.message || 'Payment processing failed.');
+      setModalError(err.message || 'Payment processing failed.');
     } finally {
       setActionLoading(null);
     }
@@ -217,6 +235,15 @@ export function CustomerBookings() {
           </div>
         )}
 
+        {feedback && (
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between">
+            <span>{feedback}</span>
+            <button type="button" onClick={() => setFeedback('')} className="text-emerald-400 hover:text-white">
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {/* Loading Skeleton */}
         {loading && (
           <div className="space-y-4">
@@ -285,6 +312,10 @@ export function CustomerBookings() {
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                             <CreditCard className="w-3 h-3" /> PAID
                           </span>
+                        ) : (b.paymentStatus || '').toUpperCase() === 'REFUNDED' ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            <RotateCcw className="w-3 h-3" /> REFUNDED
+                          </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">
                             UNPAID
@@ -330,7 +361,7 @@ export function CustomerBookings() {
                       <span className="text-[11px] text-slate-400 block">Total Rental Fee</span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       {/* Pay Now Button (if approved & unpaid) */}
                       {canPay && (
                         <button
@@ -353,6 +384,32 @@ export function CustomerBookings() {
                         </button>
                       )}
 
+                      {/* Write Review (Completed trips) */}
+                      {(b.status || '').toUpperCase() === 'COMPLETED' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReviewForm({ rating: 5, comment: '' });
+                            setReviewTarget(b);
+                          }}
+                          className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition-colors flex items-center gap-1"
+                        >
+                          <Star className="w-3.5 h-3.5" /> Review
+                        </button>
+                      )}
+
+                      {/* Report Issue */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setComplaintForm({ subject: '', description: '' });
+                          setComplaintTarget(b);
+                        }}
+                        className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium transition-colors flex items-center gap-1"
+                      >
+                        <MessageSquareWarning className="w-3.5 h-3.5 text-amber-400" /> Report
+                      </button>
+
                       {/* View Details Link */}
                       <Link
                         to={`/customer/bookings/${b.id}`}
@@ -368,12 +425,71 @@ export function CustomerBookings() {
             })}
           </div>
         )}
+
+        {/* Customer Complaints & Reviews Tracker */}
+        {(myComplaints.length > 0 || myReviews.length > 0) && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+            <div className="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 space-y-4">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <MessageSquareWarning className="w-4 h-4 text-amber-400" />
+                My Complaints & Admin Responses ({myComplaints.length})
+              </h2>
+              {myComplaints.length === 0 ? (
+                <p className="text-xs text-slate-500">No complaints submitted.</p>
+              ) : (
+                <div className="space-y-3">
+                  {myComplaints.map((c) => (
+                    <div key={c.id} className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-white">{c.subject}</span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                          {c.status}
+                        </span>
+                      </div>
+                      <p className="text-slate-400">{c.description}</p>
+                      {c.adminResponse && (
+                        <p className="text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2 mt-1">
+                          <strong>Admin Response:</strong> {c.adminResponse}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 space-y-4">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <Star className="w-4 h-4 text-amber-400" />
+                My Vehicle Reviews ({myReviews.length})
+              </h2>
+              {myReviews.length === 0 ? (
+                <p className="text-xs text-slate-500">You haven't reviewed any completed trips yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {myReviews.map((r) => (
+                    <div key={r.id} className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-1 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-white">{r.carName || `Car #${r.carId}`}</span>
+                        <span className="text-amber-400 font-bold">{r.rating} / 5 ★</span>
+                      </div>
+                      <p className="text-slate-300">{r.comment}</p>
+                      {r.hiddenByAdmin && (
+                        <p className="text-[10px] text-rose-400">Hidden from public listing by moderator</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Cancellation Confirmation Modal */}
       {cancelModalBooking && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-5 shadow-2xl">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="w-14 h-14 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto">
               <AlertCircle className="w-7 h-7" />
             </div>
@@ -385,10 +501,16 @@ export function CustomerBookings() {
               </p>
             </div>
 
+            {modalError && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                {modalError}
+              </div>
+            )}
+
             <div className="flex gap-3">
               <button
                 type="button"
-                onClick={() => setCancelModalBooking(null)}
+                onClick={() => { setModalError(''); setCancelModalBooking(null); }}
                 className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors"
               >
                 Keep Booking
@@ -409,14 +531,14 @@ export function CustomerBookings() {
       {/* Payment Simulation Modal */}
       {paymentModalBooking && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-7 space-y-6 shadow-2xl">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-7 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-800">
               <div className="flex items-center gap-2 text-white font-bold text-base">
                 <CreditCard className="w-5 h-5 text-emerald-400" />
                 <span>DriveElite Secure Checkout</span>
               </div>
               <button
-                onClick={() => setPaymentModalBooking(null)}
+                onClick={() => { setModalError(''); setPaymentModalBooking(null); }}
                 className="text-slate-400 hover:text-white text-xs"
               >
                 Close
@@ -430,13 +552,19 @@ export function CustomerBookings() {
               </div>
               <div className="flex justify-between text-slate-400">
                 <span>Rental Dates:</span>
-                <span className="text-slate-200">{paymentModalBooking.startDate} to {paymentModalBooking.endDate}</span>
+                <span className="text-slate-200">{paymentModalBooking.fromDate || paymentModalBooking.startDate} to {paymentModalBooking.toDate || paymentModalBooking.endDate}</span>
               </div>
               <div className="flex justify-between text-slate-400 pt-2 border-t border-slate-800/80">
                 <span className="font-bold text-white">Amount Due:</span>
                 <span className="font-black text-base text-emerald-400">₹{paymentModalBooking.totalPrice}</span>
               </div>
             </div>
+
+            {modalError && (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                {modalError}
+              </div>
+            )}
 
             <form onSubmit={handleSimulatePayment} className="space-y-3">
               <div className="space-y-1">
@@ -491,6 +619,143 @@ export function CustomerBookings() {
                   </>
                 )}
               </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Submit Car Review Modal */}
+      {reviewTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 shadow-2xl">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Star className="w-4 h-4 text-amber-400" />
+              Rate Your Trip — {reviewTarget.carName || 'Vehicle'}
+            </h3>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  await customerApi.submitReview({
+                    bookingId: reviewTarget.id,
+                    rating: Number(reviewForm.rating),
+                    comment: reviewForm.comment,
+                  });
+                  setReviewTarget(null);
+                  setFeedback(`Thank you! Your review for booking #${reviewTarget.id} has been published.`);
+                  fetchBookings(selectedTab);
+                } catch (err) {
+                  setError(err.message || 'Could not submit review');
+                }
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div>
+                <label className="block font-semibold text-slate-300 mb-1">Rating</label>
+                <select
+                  value={reviewForm.rating}
+                  onChange={(e) => setReviewForm({ ...reviewForm, rating: Number(e.target.value) })}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                >
+                  {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>{n} Star{n > 1 ? 's' : ''}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-300 mb-1">Your Review *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={reviewForm.comment}
+                  onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+                  placeholder="Share vehicle condition, cleanliness, and garage service..."
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setReviewTarget(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
+                >
+                  Submit Review
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Submit Complaint Modal */}
+      {complaintTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4 shadow-2xl">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <MessageSquareWarning className="w-4 h-4 text-amber-400" />
+              Report Issue — Booking #{complaintTarget.id}
+            </h3>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  await customerApi.submitComplaint({
+                    bookingId: complaintTarget.id,
+                    subject: complaintForm.subject,
+                    description: complaintForm.description,
+                  });
+                  setComplaintTarget(null);
+                  setFeedback(`Support complaint filed for booking #${complaintTarget.id}.`);
+                  fetchBookings(selectedTab);
+                } catch (err) {
+                  setError(err.message || 'Could not submit complaint');
+                }
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div>
+                <label className="block font-semibold text-slate-300 mb-1">Subject *</label>
+                <input
+                  type="text"
+                  required
+                  value={complaintForm.subject}
+                  onChange={(e) => setComplaintForm({ ...complaintForm, subject: e.target.value })}
+                  placeholder="e.g. Cleanliness issue, billing discrepancy"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-300 mb-1">Description *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={complaintForm.description}
+                  onChange={(e) => setComplaintForm({ ...complaintForm, description: e.target.value })}
+                  placeholder="Describe the issue in detail for platform support review..."
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setComplaintTarget(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold"
+                >
+                  Submit Complaint
+                </button>
+              </div>
             </form>
           </div>
         </div>

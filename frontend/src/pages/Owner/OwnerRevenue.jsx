@@ -15,7 +15,7 @@ export function OwnerRevenue() {
     setLoading(true);
     setError(null);
     try {
-      const res = await ownerApi.getMyRevenue();
+      const res = await ownerApi.getRevenue();
       const data = res?.data !== undefined ? res.data : res;
       setRevenueData(data);
     } catch (err) {

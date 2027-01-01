@@ -39,7 +39,7 @@ export function Favorites() {
       await customerApi.removeFavorite(carId);
       setFavorites((prev) => prev.filter((f) => (f.car?.id || f.carId || f.id) !== carId));
     } catch (err) {
-      alert(err.message || 'Failed to remove from wishlist.');
+      setError(err.message || 'Failed to remove from wishlist.');
     } finally {
       setActionLoading(null);
     }
@@ -65,9 +65,11 @@ export function Favorites() {
 
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={fetchFavorites}
               className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition-colors"
               title="Refresh wishlist"
+              aria-label="Refresh wishlist"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -98,7 +100,7 @@ export function Favorites() {
         )}
 
         {/* Empty State */}
-        {!loading && favorites.length === 0 && (
+        {!loading && !error && favorites.length === 0 && (
           <div className="rounded-3xl bg-slate-900/40 border border-slate-800/80 p-12 text-center space-y-4">
             <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
               <Heart className="w-8 h-8 fill-rose-500/30" />
