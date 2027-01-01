@@ -74,6 +74,20 @@ Copy [`.env.example`](.env.example) to `.env` before running Docker Compose or p
    ```
    *(Or run [stop-microservices.bat](stop-microservices.bat).)*
 
+### Option 1A: Strict Production Docker Compose + Automatic HTTPS (Caddy)
+Use [`docker-compose.prod.yml`](docker-compose.prod.yml) on top of [`docker-compose.yml`](docker-compose.yml) for production servers:
+- Removes all dev DB password fallbacks and requires `AUTH_DB_PASSWORD`, `FLEET_DB_PASSWORD`, `BOOKING_DB_PASSWORD`, `PAYMENT_DB_PASSWORD`, and `CORS_ALLOWED_ORIGINS` in `.env`.
+- Enforces `APP_SEED_DEMO=false` and MySQL TLS defaults (`useSSL=true&requireSSL=true`).
+- Removes raw HTTP ports (`8080`, `5173`) and places Caddy (`caddy:2.8-alpine` with [`deploy/Caddyfile`](deploy/Caddyfile)) on ports `80`/`443` for automatic TLS using `API_DOMAIN` and `APP_DOMAIN`:
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env up --build -d
+```
+
+### Option 1B: Render (Backend) + Vercel (Frontend) + Managed MySQL / TiDB Cloud
+1. **Database:** Create `auth_db`, `fleet_db`, `booking_db`, and `payment_db` on Managed MySQL or TiDB Cloud with separate scoped users (`auth_svc`, `fleet_svc`, `booking_svc`, `payment_svc`).
+2. **Backend (Render Blueprint):** Connect the repository in Render using [`render.yaml`](render.yaml). Only `driveelite-gateway` is deployed as a public `web` service; `driveelite-eureka`, `driveelite-auth`, `driveelite-fleet`, `driveelite-booking`, and `driveelite-payment` run as private `pserv` services. Populate the `sync: false` secrets and TLS JDBC URLs in Render.
+3. **Frontend (Vercel):** Import the repository in Vercel with Root Directory `frontend` (`npm run build` -> `dist`, configured with security headers & SPA rewrites in [`frontend/vercel.json`](frontend/vercel.json)), set `VITE_API_URL=https://<your-gateway>.onrender.com`, and set `CORS_ALLOWED_ORIGINS=https://<your-app>.vercel.app` on `driveelite-gateway`.
+
 ### Option 2: Local Development Without Docker (H2 Mode on Windows)
 Double-click [start-local.bat](start-local.bat) to start Eureka, the 4 microservices with H2 in-memory databases and demo seeds, API Gateway (`dev` profile), and the Vite dev server.
 

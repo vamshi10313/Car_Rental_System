@@ -1,0 +1,18 @@
+# Automatic HTTPS reverse proxy for DriveElite API Gateway & Frontend SPA.
+# Required environment variables: API_DOMAIN and APP_DOMAIN.
+
+{$API_DOMAIN} {
+    encode gzip zstd
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Frame-Options "DENY"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+    reverse_proxy api-gateway:8080
+}
+
+{$APP_DOMAIN} {
+    encode gzip zstd
+    reverse_proxy frontend:8080
+}

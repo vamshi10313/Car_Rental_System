@@ -46,7 +46,7 @@ services:
     environment:
       PORT: 8081
       SPRING_PROFILES_ACTIVE: mysql
-      AUTH_DB_URL: jdbc:mysql://mysql:3306/auth_db?useSSL=${MYSQL_USE_SSL:-false}&requireSSL=${MYSQL_REQUIRE_SSL:-false}&allowPublicKeyRetrieval=${MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-true}
+      AUTH_DB_URL: ${AUTH_DB_URL:-jdbc:mysql://mysql:3306/auth_db?useSSL=${MYSQL_USE_SSL:-false}&requireSSL=${MYSQL_REQUIRE_SSL:-false}&allowPublicKeyRetrieval=${MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-true}}
       AUTH_DB_USERNAME: ${AUTH_DB_USERNAME:-auth_svc}
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-auth_dev_pass}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -75,7 +75,7 @@ services:
     environment:
       PORT: 8082
       SPRING_PROFILES_ACTIVE: mysql
-      FLEET_DB_URL: jdbc:mysql://mysql:3306/fleet_db?useSSL=${MYSQL_USE_SSL:-false}&requireSSL=${MYSQL_REQUIRE_SSL:-false}&allowPublicKeyRetrieval=${MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-true}
+      FLEET_DB_URL: ${FLEET_DB_URL:-jdbc:mysql://mysql:3306/fleet_db?useSSL=${MYSQL_USE_SSL:-false}&requireSSL=${MYSQL_REQUIRE_SSL:-false}&allowPublicKeyRetrieval=${MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-true}}
       FLEET_DB_USERNAME: ${FLEET_DB_USERNAME:-fleet_svc}
       FLEET_DB_PASSWORD: ${FLEET_DB_PASSWORD:-fleet_dev_pass}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -101,7 +101,7 @@ services:
     environment:
       PORT: 8083
       SPRING_PROFILES_ACTIVE: mysql
-      BOOKING_DB_URL: jdbc:mysql://mysql:3306/booking_db?useSSL=${MYSQL_USE_SSL:-false}&requireSSL=${MYSQL_REQUIRE_SSL:-false}&allowPublicKeyRetrieval=${MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-true}
+      BOOKING_DB_URL: ${BOOKING_DB_URL:-jdbc:mysql://mysql:3306/booking_db?useSSL=${MYSQL_USE_SSL:-false}&requireSSL=${MYSQL_REQUIRE_SSL:-false}&allowPublicKeyRetrieval=${MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-true}}
       BOOKING_DB_USERNAME: ${BOOKING_DB_USERNAME:-booking_svc}
       BOOKING_DB_PASSWORD: ${BOOKING_DB_PASSWORD:-booking_dev_pass}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
@@ -127,7 +127,7 @@ services:
     environment:
       PORT: 8084
       SPRING_PROFILES_ACTIVE: mysql
-      PAYMENT_DB_URL: jdbc:mysql://mysql:3306/payment_db?useSSL=${MYSQL_USE_SSL:-false}&requireSSL=${MYSQL_REQUIRE_SSL:-false}&allowPublicKeyRetrieval=${MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-true}
+      PAYMENT_DB_URL: ${PAYMENT_DB_URL:-jdbc:mysql://mysql:3306/payment_db?useSSL=${MYSQL_USE_SSL:-false}&requireSSL=${MYSQL_REQUIRE_SSL:-false}&allowPublicKeyRetrieval=${MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL:-true}}
       PAYMENT_DB_USERNAME: ${PAYMENT_DB_USERNAME:-payment_svc}
       PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:-payment_dev_pass}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}

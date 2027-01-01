@@ -1,0 +1,140 @@
+# Render Blueprint for DriveElite Microservices
+# Note: Only api-gateway is exposed publicly (`type: web`).
+# Eureka and the four domain services run as Render private services (`type: pserv`, requires paid plan)
+# and connect to an external Managed MySQL / TiDB Cloud instance over TLS.
+
+services:
+  - type: pserv
+    name: driveelite-eureka
+    runtime: docker
+    dockerfilePath: ./service-registry/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: PORT
+        value: "8761"
+      - key: EUREKA_HOSTNAME
+        value: driveelite-eureka
+
+  - type: pserv
+    name: driveelite-auth
+    runtime: docker
+    dockerfilePath: ./auth-service/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: PORT
+        value: "8081"
+      - key: SPRING_PROFILES_ACTIVE
+        value: mysql
+      - key: EUREKA_URL
+        value: http://driveelite-eureka:8761/eureka/
+      - key: APP_SEED_DEMO
+        value: "false"
+      - key: AUTH_DB_URL
+        sync: false
+      - key: AUTH_DB_USERNAME
+        sync: false
+      - key: AUTH_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SECRET
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+
+  - type: pserv
+    name: driveelite-fleet
+    runtime: docker
+    dockerfilePath: ./fleet-service/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: PORT
+        value: "8082"
+      - key: SPRING_PROFILES_ACTIVE
+        value: mysql
+      - key: EUREKA_URL
+        value: http://driveelite-eureka:8761/eureka/
+      - key: FLEET_DB_URL
+        sync: false
+      - key: FLEET_DB_USERNAME
+        sync: false
+      - key: FLEET_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SECRET
+        sync: false
+
+  - type: pserv
+    name: driveelite-booking
+    runtime: docker
+    dockerfilePath: ./booking-service/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: PORT
+        value: "8083"
+      - key: SPRING_PROFILES_ACTIVE
+        value: mysql
+      - key: EUREKA_URL
+        value: http://driveelite-eureka:8761/eureka/
+      - key: BOOKING_DB_URL
+        sync: false
+      - key: BOOKING_DB_USERNAME
+        sync: false
+      - key: BOOKING_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SECRET
+        sync: false
+
+  - type: pserv
+    name: driveelite-payment
+    runtime: docker
+    dockerfilePath: ./payment-service/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: PORT
+        value: "8084"
+      - key: SPRING_PROFILES_ACTIVE
+        value: mysql
+      - key: EUREKA_URL
+        value: http://driveelite-eureka:8761/eureka/
+      - key: PAYMENT_DB_URL
+        sync: false
+      - key: PAYMENT_DB_USERNAME
+        sync: false
+      - key: PAYMENT_DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SECRET
+        sync: false
+
+  - type: web
+    name: driveelite-gateway
+    runtime: docker
+    dockerfilePath: ./api-gateway/Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: EUREKA_URL
+        value: http://driveelite-eureka:8761/eureka/
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: INTERNAL_SECRET
+        sync: false
